@@ -3,6 +3,8 @@ Unit tests for TrayApp lifecycle, notifications, and CLI entry point.
 """
 import json
 import sys
+import threading
+from types import ModuleType
 from unittest.mock import MagicMock
 
 import pytest
@@ -39,6 +41,100 @@ def test_app_notification(mock_pystray):
     msg, title = app.icon.notifications[0]
     assert msg == "Test notification message"
     assert title == "mile200"
+
+
+def test_macos_poll_ui_updates_are_coalesced_on_main_thread(monkeypatch):
+    scheduled = []
+    pyobjc_tools = ModuleType("PyObjCTools")
+    pyobjc_tools.__path__ = []
+    app_helper = ModuleType("PyObjCTools.AppHelper")
+    app_helper.callAfter = lambda callback: scheduled.append(callback)
+    monkeypatch.setitem(sys.modules, "PyObjCTools", pyobjc_tools)
+    monkeypatch.setitem(sys.modules, "PyObjCTools.AppHelper", app_helper)
+    monkeypatch.setattr("ellmos_tray.app.sys.platform", "darwin")
+
+    app = TrayApp()
+    state = {"image": "first-image", "menu": "first-menu"}
+    mutations = []
+
+    class ThreadCheckingIcon:
+        @property
+        def icon(self):
+            return None
+
+        @icon.setter
+        def icon(self, value):
+            mutations.append(("icon", value, threading.current_thread()))
+
+        @property
+        def menu(self):
+            return None
+
+        @menu.setter
+        def menu(self, value):
+            mutations.append(("menu", value, threading.current_thread()))
+
+    app.icon = ThreadCheckingIcon()
+    monkeypatch.setattr(type(app), "icon_image", property(lambda _self: state["image"]))
+    monkeypatch.setattr(app.menu_builder, "build_menu", lambda: state["menu"])
+
+    def request_update():
+        app.update_ui()
+
+    first = threading.Thread(target=request_update)
+    first.start()
+    first.join(timeout=2)
+    assert not first.is_alive()
+
+    state.update(image="latest-image", menu="latest-menu")
+    second = threading.Thread(target=request_update)
+    second.start()
+    second.join(timeout=2)
+    assert not second.is_alive()
+
+    assert mutations == []
+    assert len(scheduled) == 1
+    scheduled.pop()()
+    assert [(kind, value) for kind, value, _thread in mutations] == [
+        ("icon", "latest-image"),
+        ("menu", "latest-menu"),
+    ]
+    assert all(thread is threading.main_thread() for _kind, _value, thread in mutations)
+
+
+@pytest.mark.parametrize("platform", ["win32", "linux"])
+def test_non_macos_poll_ui_updates_keep_direct_behavior(monkeypatch, platform):
+    monkeypatch.setattr("ellmos_tray.app.sys.platform", platform)
+    app = TrayApp()
+    mutation_threads = []
+
+    class ThreadRecordingIcon:
+        @property
+        def icon(self):
+            return None
+
+        @icon.setter
+        def icon(self, _value):
+            mutation_threads.append(threading.current_thread())
+
+        @property
+        def menu(self):
+            return None
+
+        @menu.setter
+        def menu(self, _value):
+            mutation_threads.append(threading.current_thread())
+
+    app.icon = ThreadRecordingIcon()
+    monkeypatch.setattr(type(app), "icon_image", property(lambda _self: "image"))
+    monkeypatch.setattr(app.menu_builder, "build_menu", lambda: "menu")
+
+    worker = threading.Thread(target=app.update_ui)
+    worker.start()
+    worker.join(timeout=2)
+
+    assert not worker.is_alive()
+    assert mutation_threads == [worker, worker]
 
 
 def test_main_cli_smoke_promptboard(capsys, monkeypatch):
