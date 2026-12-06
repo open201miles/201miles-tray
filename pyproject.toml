@@ -41,13 +41,13 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ellmos-ai/ellmos-tray"
-Repository = "https://github.com/ellmos-ai/ellmos-tray.git"
-Issues = "https://github.com/ellmos-ai/ellmos-tray/issues"
-Changelog = "https://github.com/ellmos-ai/ellmos-tray/blob/master/CHANGELOG.md"
-Security = "https://github.com/ellmos-ai/ellmos-tray/blob/master/SECURITY.md"
-"Privacy Policy" = "https://github.com/ellmos-ai/ellmos-tray/blob/master/PRIVACY_POLICY.md"
-"Third-Party Licenses" = "https://github.com/ellmos-ai/ellmos-tray/blob/master/THIRD_PARTY_LICENSES.md"
+Homepage = "https://github.com/open201miles/201miles-tray"
+Repository = "https://github.com/open201miles/201miles-tray.git"
+Issues = "https://github.com/open201miles/201miles-tray/issues"
+Changelog = "https://github.com/open201miles/201miles-tray/blob/master/CHANGELOG.md"
+Security = "https://github.com/open201miles/201miles-tray/blob/master/SECURITY.md"
+"Privacy Policy" = "https://github.com/open201miles/201miles-tray/blob/master/PRIVACY_POLICY.md"
+"Third-Party Licenses" = "https://github.com/open201miles/201miles-tray/blob/master/THIRD_PARTY_LICENSES.md"
 
 [project.scripts]
 ellmos-tray = "ellmos_tray.__main__:main"

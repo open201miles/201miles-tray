@@ -88,6 +88,6 @@ Testers may also verify the application from PowerShell / CMD:
 - `ellmos-tray.exe --store-preflight` : Runs the Store readiness validation tool.
 
 ### Support & Contact
-- Repository: https://github.com/ellmos-ai/ellmos-tray
-- Issues & Support: https://github.com/ellmos-ai/ellmos-tray/issues
+- Repository: https://github.com/open201miles/201miles-tray
+- Issues & Support: https://github.com/open201miles/201miles-tray/issues
 - License: MIT License
