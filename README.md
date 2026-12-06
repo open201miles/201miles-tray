@@ -2,18 +2,18 @@
   <img src="assets/banner.svg" alt="ellmos-tray banner" width="100%">
 </p>
 
-# ellmos-tray
+# 201miles-tray (`mile201 Tray`)
 
-**Pluggable System Tray and Desktop Control Client for ELLMOS, BACH, and OCEAN**
+**Pluggable System Tray and Desktop Control Client for mile201 and mile200 (Legacy BACH)**
 
-`ellmos-tray` provides a cross-platform (Windows, macOS, Linux) system tray application and quick-control interface for local AI environments. It extracts the proven, high-utility desktop tray capabilities of BACH OS into a clean, standalone, decoupled module.
+`201miles-tray` (Python package `ellmos-tray`) provides a cross-platform (Windows, macOS, Linux) system tray application and quick-control interface for local AI environments. It extracts the proven, high-utility desktop tray capabilities of mile200 (legacy BACH OS) into a clean, standalone, decoupled module.
 
 ---
 
 ## Key Features
 
 1. **Pluggable Branding & Theming**
-   - Built-in presets for **ELLMOS** (`"E"`), **BACH** (`"B"`), and **Open Ocean** (`"O"`).
+   - Built-in presets for **mile201** (`--brand mile201`, default, `open201miles` logo) and **mile200** (`--brand mile200`, legacy BACH), with backward-compatible `ellmos`, `bach`, and `ocean` preset aliases.
    - Fully customizable application IDs, menu labels, notification titles, and lock files.
    - Dynamic RGBA status icons reflecting operational state (Safe Mode, Full/Write Mode, Active Processing, Disconnected).
 
@@ -53,19 +53,19 @@ Dependencies: `pystray>=0.19.5`, `Pillow>=10.0.0` (see [THIRD_PARTY_LICENSES.md]
 
 ## CLI Usage
 
-Run with default ELLMOS branding:
+Run with default mile201 branding:
 ```bash
 ellmos-tray
 ```
 
-Run with BACH OS branding and settings:
+Run with legacy mile200 (BACH) branding and settings:
 ```bash
-ellmos-tray --brand bach
+ellmos-tray --brand mile200
 ```
 
-Run with Open Ocean branding:
+Run with explicit mile201 preset:
 ```bash
-ellmos-tray --brand ocean
+ellmos-tray --brand mile201
 ```
 
 Device environment acceptance check:
@@ -93,7 +93,7 @@ ellmos-tray --smoke-promptboard
 from ellmos_tray import TrayApp, TrayBranding, check_device_acceptance
 
 # 1. Using predefined brandings
-app = TrayApp(branding=TrayBranding.ocean())
+app = TrayApp(branding=TrayBranding.mile201())
 
 # 2. Run device environment check
 report = check_device_acceptance(branding=app.branding)

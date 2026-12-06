@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 GUI_DESTINATIONS = (
     ("💬 Chat", "/chat"),
-    ("🎙️ ELLMOS Talk (Live-Stimme)", "/talk"),
+    ("🎙️ mile201 Talk (Live-Stimme)", "/talk"),
     ("📋 Aufgaben", "/tasks"),
     ("⚡ Agenten · Running und Verlauf", "/agenten/running"),
     ("📚 Agenten-Bibliothek · Vorlagen", "/agenten/blueprints"),

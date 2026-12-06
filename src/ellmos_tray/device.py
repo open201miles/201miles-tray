@@ -86,7 +86,7 @@ def check_device_acceptance(
     # ── 2. Storage Permissions (Config & Lock directories) ──
     try:
         from ellmos_tray.branding import TrayBranding as DefaultBranding
-        target_branding = branding or DefaultBranding.ellmos()
+        target_branding = branding or DefaultBranding.mile201()
         lock_path = target_branding.get_lock_file()
         lock_dir = lock_path.parent
         lock_dir.mkdir(parents=True, exist_ok=True)
@@ -113,7 +113,7 @@ def check_device_acceptance(
         from ellmos_tray.branding import TrayBranding as DefaultBranding
         from ellmos_tray.icon import generate_tray_icon
 
-        test_branding = branding or DefaultBranding.ellmos()
+        test_branding = branding or DefaultBranding.mile201()
         icon_img = generate_tray_icon(test_branding, connected=True, mode="safe", use_cache=False)
         assert isinstance(icon_img, Image.Image)
         assert icon_img.size == (64, 64)

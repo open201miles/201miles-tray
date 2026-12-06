@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ellmos-tray"
 version = "0.1.2"
-description = "Pluggable, modular system tray and quick control client for ELLMOS and BACH desktop environments"
+description = "Pluggable, modular system tray and quick control client for mile201 and mile200 (legacy BACH) desktop environments"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
@@ -56,7 +56,7 @@ ellmos-tray = "ellmos_tray.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ellmos_tray = ["py.typed"]
+ellmos_tray = ["py.typed", "mile201_logo.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

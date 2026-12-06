@@ -25,17 +25,31 @@ def test_status_color_resolution():
 
 
 def test_generate_tray_icon_rendering():
-    branding = TrayBranding.ellmos()
-    icon_img = generate_tray_icon(branding, connected=True, mode="safe")
+    branding = TrayBranding.mile201()
+    icon_img = generate_tray_icon(branding, connected=True, mode="safe", use_cache=False)
 
     assert isinstance(icon_img, Image.Image)
     assert icon_img.size == (64, 64)
     assert icon_img.mode == "RGBA"
+    # Verify bottom-right status badge reflects connected green color
+    assert icon_img.getpixel((50, 50))[:3] == branding.color_connected[:3]
 
 
 def test_generate_tray_icon_bach():
     branding = TrayBranding.bach()
-    icon_img = generate_tray_icon(branding, connected=True, mode="full")
+    icon_img = generate_tray_icon(branding, connected=True, mode="full", use_cache=False)
 
     assert isinstance(icon_img, Image.Image)
     assert icon_img.size == (64, 64)
+    assert icon_img.getpixel((50, 50))[:3] == branding.color_full_mode[:3]
+
+
+def test_generate_tray_icon_override_char_fallback():
+    branding = TrayBranding.mile201()
+    icon_img = generate_tray_icon(
+        branding, connected=True, mode="safe", override_char="201", use_cache=False
+    )
+
+    assert isinstance(icon_img, Image.Image)
+    assert icon_img.size == (64, 64)
+    assert icon_img.mode == "RGBA"

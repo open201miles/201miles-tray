@@ -364,7 +364,7 @@ class MenuBuilder:
             for mode_key, label in (
                 ("ptt", "📻 Funkgerät (Push-to-Talk)"),
                 ("duplex", "🎙️ Live-Gespräch (Duplex)"),
-                ("wake_word", "👂 Wake-Word ('Hey Buddha')"),
+                ("wake_word", "👂 Wake-Word ('Hey mile201')"),
                 ("off", "🔇 Stumm / Aus"),
             )
         ]
@@ -375,7 +375,7 @@ class MenuBuilder:
                 checked=lambda item, pk=p_key, tp=talk_persona: tp == pk,
             )
             for p_key, label in (
-                ("buddha", "🧘 Buddha (Zentrales Bewusstsein)"),
+                ("buddha", "🧘 mile201 Kern (Zentrales Bewusstsein)"),
                 ("claude", "🎭 Claude (Architektur & Tiefe)"),
                 ("gemini", "✨ Gemini (Research & Multimodal)"),
                 ("codex", "⚙️ GPT / Codex (Engineering)"),
@@ -417,7 +417,7 @@ class MenuBuilder:
             ),
         ]
         items.append(pystray.MenuItem(
-            f"📻 Buddha Talk [{talk_mode_labels.get(talk_mode, talk_mode)} · Klasse 1]: {talk_model}",
+            f"📻 mile201 Talk [{talk_mode_labels.get(talk_mode, talk_mode)} · Klasse 1]: {talk_model}",
             pystray.Menu(*talk_subitems),
         ))
 

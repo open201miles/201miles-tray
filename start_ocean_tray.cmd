@@ -1,5 +1,5 @@
 @echo off
-rem Startet den Ocean System Tray fensterlos im Hintergrund mit Fehlerprotokollierung
+rem Startet den mile201 System Tray fensterlos im Hintergrund mit Fehlerprotokollierung
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 set PYTHONPATH=%~dp0src;%PYTHONPATH%
@@ -17,5 +17,5 @@ if not defined PYW_BIN (
     exit /b 1
 )
 
-start "" "%PYW_BIN%" -m ellmos_tray --brand ocean --host 127.0.0.1 --port 8081 %* >> "%~dp0tray.err.log" 2>&1
+start "" "%PYW_BIN%" -m ellmos_tray --brand mile201 --host 127.0.0.1 --port 8081 %* >> "%~dp0tray.err.log" 2>&1
 endlocal

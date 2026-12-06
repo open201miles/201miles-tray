@@ -17,7 +17,7 @@ from ellmos_tray.runner import LegacyBachIdleRunner, PassiveTaskDelegate
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ELLMOS & BACH Unified System Tray")
+    parser = argparse.ArgumentParser(description="mile201 Unified System Tray")
     parser.add_argument("--host", default="127.0.0.1", help="Control API Host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8081, help="Control API Port (default: 8081)")
     parser.add_argument(
@@ -26,9 +26,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--brand",
-        choices=["ellmos", "bach", "ocean"],
-        default="ellmos",
-        help="Branding preset to use (default: ellmos)",
+        choices=["mile201", "mile200", "ellmos", "bach", "ocean"],
+        default="mile201",
+        help="Branding preset to use (default: mile201)",
     )
     parser.add_argument(
         "--smoke-promptboard",
@@ -75,12 +75,16 @@ def main() -> None:
         sys.exit(0 if success else 1)
 
     # Resolve branding
-    if args.brand == "bach":
+    if args.brand == "mile200":
+        branding = TrayBranding.mile200()
+    elif args.brand == "bach":
         branding = TrayBranding.bach()
     elif args.brand == "ocean":
         branding = TrayBranding.ocean()
-    else:
+    elif args.brand == "ellmos":
         branding = TrayBranding.ellmos()
+    else:
+        branding = TrayBranding.mile201()
 
     # Determine runner
     if args.idle_worker == "legacy":
@@ -91,8 +95,8 @@ def main() -> None:
         runner = PassiveTaskDelegate(enabled=True)
 
     gui_url = args.gui_url
-    if not gui_url and args.brand == "ocean":
-        gui_url = os.environ.get("OCEAN_GUI_URL")
+    if not gui_url and args.brand in ("ocean", "mile201"):
+        gui_url = os.environ.get("OCEAN_GUI_URL") or os.environ.get("MILE201_GUI_URL")
     client = ControlApiClient(host=args.host, port=args.port, gui_url=gui_url)
     tray = TrayApp(branding=branding, client=client, host=args.host, port=args.port, runner=runner)
 

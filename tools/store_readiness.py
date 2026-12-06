@@ -158,7 +158,7 @@ def check_assets_and_icons(project_root: Path) -> tuple[bool, list[str], list[st
     return len(errors) == 0, errors, warnings
 
 
-def generate_store_assets(project_root: Path, branding_char: str = "E") -> list[Path]:
+def generate_store_assets(project_root: Path, branding_char: str = "201") -> list[Path]:
     """Generates standard Windows Store icon assets in store_assets/ if missing."""
     from PIL import Image, ImageDraw, ImageFont
 
@@ -389,8 +389,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--brand-char",
-        default="E",
-        help="Branding character for generated icons (default: E)",
+        default="201",
+        help="Branding character for generated icons (default: 201)",
     )
 
     args = parser.parse_args()

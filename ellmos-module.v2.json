@@ -1,13 +1,13 @@
 {
   "schema": "ellmos.module.v2",
   "id": "ellmos-tray",
-  "display_name": "ellmos-tray",
+  "display_name": "mile201 Tray",
   "version": "0.1.2",
   "category": "runtime",
   "kind": "ui",
   "status": "active",
   "visibility": "public",
-  "description": "Pluggable, modular system tray and quick control client for ELLMOS and BACH desktop environments.",
+  "description": "Pluggable, modular system tray and quick control client for mile201 and mile200 (legacy BACH) desktop environments.",
   "package": "ellmos-tray",
   "entrypoints": {
     "cli": "ellmos-tray = ellmos_tray.__main__:main"
