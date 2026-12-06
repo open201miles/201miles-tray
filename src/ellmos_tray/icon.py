@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 
 MILE201_LOGO_PATH = Path(__file__).resolve().parent / "mile201_logo.png"
+MILE201_LOGO_APP_IDS = frozenset({"mile201-tray", "ocean-tray", "ellmos-tray"})
 
 
 def get_status_color(
@@ -35,8 +36,9 @@ def get_status_color(
 
 
 def _uses_mile201_logo(branding: TrayBranding) -> bool:
-    """Return True only when branding represents a visible mile201/ocean preset."""
-    return branding.icon_char != "200" and not branding.app_id.startswith(("mile200", "bach"))
+    """Return True only for explicit mile201-family presets using the '201' badge."""
+    normalized_app_id = (branding.app_id or "").strip().lower()
+    return normalized_app_id in MILE201_LOGO_APP_IDS and branding.icon_char == "201"
 
 
 def generate_tray_icon_uncached(

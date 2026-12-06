@@ -66,3 +66,28 @@ def test_generate_tray_icon_legacy_presets_skip_mile201_logo():
             assert img.size == (64, 64)
             # Rounded legacy rectangle background uses the status color directly
             assert img.getpixel((10, 10))[:3] == preset.color_connected[:3]
+
+
+def test_generate_tray_icon_mile201_family_presets_use_logo():
+    assert MILE201_LOGO_PATH.is_file()
+    for preset in (TrayBranding(), TrayBranding.mile201(), TrayBranding.ocean(), TrayBranding.ellmos()):
+        img = generate_tray_icon(preset, connected=True, mode="safe", use_cache=False)
+        assert img.size == (64, 64)
+        assert img.mode == "RGBA"
+        assert img.getpixel((50, 50))[:3] == preset.color_connected[:3]
+
+
+def test_generate_tray_icon_custom_presets_skip_mile201_logo():
+    assert MILE201_LOGO_PATH.is_file()
+    custom_presets = (
+        TrayBranding(app_id="custom-tray", icon_char="C"),
+        TrayBranding.from_dict({"app_id": "custom-tray", "icon_char": "C"}),
+        TrayBranding(app_id="custom-tray", icon_char="201"),
+        TrayBranding(icon_char="X"),
+    )
+    for preset in custom_presets:
+        with patch("PIL.Image.open") as mock_open:
+            img = generate_tray_icon(preset, connected=True, mode="safe", use_cache=False)
+            mock_open.assert_not_called()
+            assert img.size == (64, 64)
+            assert img.getpixel((10, 10))[:3] == preset.color_connected[:3]
