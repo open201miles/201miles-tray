@@ -1,7 +1,7 @@
-# Windows Store Listing: ELLMOS Tray / Open Ocean Desktop Control
+# Windows Store Listing: mile201 Tray (201miles-tray)
 
-**Application Title:** ELLMOS Tray & Desktop Control  
-**Short Title:** ELLMOS Tray  
+**Application Title:** mile201 Tray & Desktop Control  
+**Short Title:** mile201 Tray  
 **Category:** Developer Tools / Utilities & Tools  
 **Default Language:** English (United States), German (Germany)  
 
@@ -20,9 +20,9 @@ Schnelle System-Tray-Steuerung und Status-Monitor für lokale KI-Modelle und Age
 
 ### Detailed Description (English)
 
-**ELLMOS Tray** is the lightweight, privacy-respecting system tray companion and control center for local artificial intelligence environments, including **ELLMOS**, **BACH OS**, and **Open Ocean**.
+**mile201 Tray** is the lightweight, privacy-respecting system tray companion and control center for local artificial intelligence environments, including **mile201** and **mile200 (Legacy BACH)**.
 
-Designed for developers, researchers, and power users running local LLMs (Large Language Models), ELLMOS Tray provides immediate, single-click visibility and rapid control over active inference engines, background agent workers, and prompt libraries—directly from your Windows Taskbar notification area.
+Designed for developers, researchers, and power users running local LLMs (Large Language Models), mile201 Tray provides immediate, single-click visibility and rapid control over active inference engines, background agent workers, and prompt libraries—directly from your Windows Taskbar notification area.
 
 #### Core Features:
 - **Taskbar System Tray Presence:** Displays real-time status icons indicating connectivity, active reasoning mode (Safe vs Full Write permissions), and active compute workloads.
@@ -37,9 +37,9 @@ Designed for developers, researchers, and power users running local LLMs (Large 
 
 ### Ausführliche Beschreibung (Deutsch)
 
-**ELLMOS Tray** ist das schlanke, datenschutzorientierte Taskleisten-Kontrollzentrum für lokale KI-Umgebungen wie **ELLMOS**, **BACH OS** und **Open Ocean**.
+**mile201 Tray** ist das schlanke, datenschutzorientierte Taskleisten-Kontrollzentrum für lokale KI-Umgebungen wie **mile201** und **mile200 (Legacy BACH)**.
 
-Speziell für Entwickler, Forscher und Anwender konzipiert, die lokale Sprachmodelle (LLMs) betreiben, bietet ELLMOS Tray sofortige Statusübersicht und Schnellsteuerung über aktive Inferenz-Engines, autonome Hintergrundagenten und Prompt-Bibliotheken—direkt aus dem Windows-Infobereich (System Tray).
+Speziell für Entwickler, Forscher und Anwender konzipiert, die lokale Sprachmodelle (LLMs) betreiben, bietet mile201 Tray sofortige Statusübersicht und Schnellsteuerung über aktive Inferenz-Engines, autonome Hintergrundagenten und Prompt-Bibliotheken—direkt aus dem Windows-Infobereich (System Tray).
 
 #### Funktionsumfang:
 - **Echtzeit-Status in der Taskleiste:** Farbcodierte Icons zeigen Verbindungsstatus, Ausführungsmodus (Safe Mode vs. Schreibberechtigung) und aktive Berechnungsphasen an.
@@ -55,7 +55,7 @@ Speziell für Entwickler, Forscher und Anwender konzipiert, die lokale Sprachmod
 ## 2. Privacy & Data Protection / Datenschutzangaben
 
 ### 100% Local-First Operation (Rein lokaler Betrieb)
-ELLMOS Tray operates strictly local-first. All monitoring, status evaluations, prompt library lookups, and task management run entirely on the user's personal device.
+mile201 Tray operates strictly local-first. All monitoring, status evaluations, prompt library lookups, and task management run entirely on the user's personal device.
 - **Zero Telemetry:** No user data, keystrokes, prompt contents, or usage analytics are transmitted to remote servers.
 - **Loopback Communication Only:** The tray application connects strictly via loopback (`127.0.0.1` / `localhost`) to interface with local services (`:8081` Control API, `:8000` GUI, `:11434` Ollama).
 - **Optional Cloud Bridges:** If the user explicitly configures third-party cloud API models (e.g. Anthropic Claude, OpenAI), communication with those providers is initiated exclusively through the local backend using the user's own API keys. The tray client never accesses or exfiltrates user credentials.
@@ -67,7 +67,7 @@ ELLMOS Tray operates strictly local-first. All monitoring, status evaluations, p
 > **Information for Microsoft Store Application Certification Testers**
 
 ### Architecture & Loopback Usage Justification
-ELLMOS Tray is a desktop bridge application designed to monitor and manage local AI background processes running on the user's computer.
+mile201 Tray is a desktop bridge application designed to monitor and manage local AI background processes running on the user's computer.
 - **Local Loopback Access (`127.0.0.1`):** The application communicates with local endpoints (`http://127.0.0.1:8081` and `http://127.0.0.1:8000`). This communication is entirely internal to the machine and complies with Microsoft Store policies for developer and local-management tools.
 - **Capability `runFullTrust`:** Declared in the MSIX manifest to enable taskbar system tray integration (`pystray`), process monitoring, and launching local companion browser views.
 

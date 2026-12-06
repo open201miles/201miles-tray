@@ -38,7 +38,7 @@ def test_app_notification(mock_pystray):
     assert len(app.icon.notifications) == 1
     msg, title = app.icon.notifications[0]
     assert msg == "Test notification message"
-    assert title == "BACH"
+    assert title == "mile200"
 
 
 def test_main_cli_smoke_promptboard(capsys, monkeypatch):

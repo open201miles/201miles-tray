@@ -47,7 +47,7 @@ class TrayApp:
         poll_interval: int = DEFAULT_POLL_INTERVAL,
         backend_manager: BackendProcessManager | None = None,
     ):
-        self.branding = branding or TrayBranding.ellmos()
+        self.branding = branding or TrayBranding.mile201()
         self.client = client or ControlApiClient(host=host, port=port)
         self.runner = runner or PassiveTaskDelegate()
         self.poll_interval = poll_interval

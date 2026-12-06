@@ -4,7 +4,7 @@
   "version": "0.1.2",
   "kind": "desktop",
   "license": "MIT",
-  "description": "Pluggable, modular system tray and quick control client for ELLMOS and BACH desktop environments.",
+  "description": "Pluggable, modular system tray and quick control client for mile201 and mile200 (legacy BACH) desktop environments.",
   "bundles": ["desktop", "tools"],
   "boundaries": {
     "net": "optional",
@@ -17,7 +17,7 @@
   },
   "provenance": {
     "origin": "BACH system/hub/_services/chat/chat_tray.py",
-    "extraction": "Modular desktop system tray; execution loops decoupled via pluggable interfaces; branding configurable (ELLMOS / BACH).",
+    "extraction": "Modular desktop system tray; execution loops decoupled via pluggable interfaces; branding configurable (mile201 / mile200).",
     "date": "2026-09-19"
   }
 }
