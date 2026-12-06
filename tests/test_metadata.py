@@ -108,7 +108,7 @@ def test_security_policy_slas_and_sbom_contracts() -> None:
     sec_text = (REPO_ROOT / "SECURITY.md").read_text(encoding="utf-8")
     assert "## English" in sec_text
     assert "## Deutsch" in sec_text
-    assert "https://github.com/ellmos-ai/ellmos-tray/security/advisories/new" in sec_text
+    assert "https://github.com/open201miles/201miles-tray/security/advisories/new" in sec_text
     assert "48 hours" in sec_text and "48 Stunden" in sec_text
     assert "5 business days" in sec_text and "5 Werktagen" in sec_text
     assert "30 calendar days" in sec_text and "30 Kalendertagen" in sec_text

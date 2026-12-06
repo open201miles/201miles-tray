@@ -30,7 +30,7 @@
 Please **do not** report unpatched security vulnerabilities through public GitHub issues, pull requests, or discussions.
 
 Report vulnerabilities privately via **GitHub Private Vulnerability Reporting**:
-- **Advisory Portal:** <https://github.com/ellmos-ai/ellmos-tray/security/advisories/new>
+- **Advisory Portal:** <https://github.com/open201miles/201miles-tray/security/advisories/new>
 
 Include affected version, platform, minimal reproduction steps, and impact assessment. Never include live production tokens or personal credentials in reports.
 
@@ -69,7 +69,7 @@ Our binding response and remediation targets (`INV-SLA-09` & `INV-SLA-10`):
 Bitte melden Sie ungepatchte Sicherheitslücken **niemals** über öffentliche GitHub-Issues, Pull-Requests oder Diskussionen.
 
 Nutzen Sie ausschließlich die vertrauliche Meldung über **GitHub Private Vulnerability Reporting**:
-- **Sicherheitsmeldung einreichen:** <https://github.com/ellmos-ai/ellmos-tray/security/advisories/new>
+- **Sicherheitsmeldung einreichen:** <https://github.com/open201miles/201miles-tray/security/advisories/new>
 
 Verbindliche Reaktions- und Behebungsziele (`INV-SLA-09` & `INV-SLA-10`):
 - **Eingangsbestätigung:** innerhalb von **48 Stunden**

@@ -2,7 +2,7 @@
 
 - **Package:** `ellmos-tray` (`0.1.2`)
 - **Project License:** `MIT` (see [LICENSE](LICENSE))
-- **Repository:** <https://github.com/ellmos-ai/ellmos-tray>
+- **Repository:** <https://github.com/open201miles/201miles-tray>
 - **Re-Audit:** `2026-11-15`
 
 ---
