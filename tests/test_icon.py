@@ -1,10 +1,12 @@
 """
 Unit tests for dynamic tray icon rendering and color calculations.
 """
+from unittest.mock import patch
+
 from PIL import Image
 
 from ellmos_tray.branding import TrayBranding
-from ellmos_tray.icon import generate_tray_icon, get_status_color
+from ellmos_tray.icon import MILE201_LOGO_PATH, generate_tray_icon, get_status_color
 
 
 def test_status_color_resolution():
@@ -53,3 +55,14 @@ def test_generate_tray_icon_override_char_fallback():
     assert isinstance(icon_img, Image.Image)
     assert icon_img.size == (64, 64)
     assert icon_img.mode == "RGBA"
+
+
+def test_generate_tray_icon_legacy_presets_skip_mile201_logo():
+    assert MILE201_LOGO_PATH.is_file()
+    for preset in (TrayBranding.mile200(), TrayBranding.bach()):
+        with patch("PIL.Image.open") as mock_open:
+            img = generate_tray_icon(preset, connected=True, mode="safe", use_cache=False)
+            mock_open.assert_not_called()
+            assert img.size == (64, 64)
+            # Rounded legacy rectangle background uses the status color directly
+            assert img.getpixel((10, 10))[:3] == preset.color_connected[:3]

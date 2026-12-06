@@ -34,6 +34,11 @@ def get_status_color(
     return branding.color_disconnected
 
 
+def _uses_mile201_logo(branding: TrayBranding) -> bool:
+    """Return True only when branding represents a visible mile201/ocean preset."""
+    return branding.icon_char != "200" and not branding.app_id.startswith(("mile200", "bach"))
+
+
 def generate_tray_icon_uncached(
     branding: TrayBranding,
     connected: bool,
@@ -63,7 +68,7 @@ def generate_tray_icon_uncached(
         mode=mode,
         is_processing=is_processing,
     )
-    if override_char is None and MILE201_LOGO_PATH.is_file():
+    if override_char is None and _uses_mile201_logo(branding) and MILE201_LOGO_PATH.is_file():
         try:
             resampling = getattr(getattr(Image, "Resampling", Image), "LANCZOS", 1)
             base_img = Image.open(MILE201_LOGO_PATH).convert("RGBA").resize((64, 64), resampling)

@@ -47,6 +47,12 @@ def test_build_menu_connected(mock_pystray):
     assert any("Direktzugriff (Seiten & Kanäle)" in t for t in item_texts)
     assert not any("/activity" in t or "Aktivitätsanzeige" in t for t in item_texts)
 
+    talk_menu = next(item.action for item in menu.items if hasattr(item, "text") and "Talk [" in item.text and hasattr(item.action, "items"))
+    talk_mode_menu = next(item.action for item in talk_menu.items if hasattr(item, "text") and "Betriebsart:" in item.text)
+    talk_mode_texts = [item.text for item in talk_mode_menu.items if hasattr(item, "text")]
+    assert any("Hey Buddha" in t for t in talk_mode_texts)
+    assert not any("Hey mile201" in t for t in talk_mode_texts)
+
 
 def test_menu_signature_reacts_to_changes(mock_pystray):
     app = TrayApp(branding=TrayBranding.ellmos())

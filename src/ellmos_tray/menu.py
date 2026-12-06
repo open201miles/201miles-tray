@@ -364,7 +364,7 @@ class MenuBuilder:
             for mode_key, label in (
                 ("ptt", "📻 Funkgerät (Push-to-Talk)"),
                 ("duplex", "🎙️ Live-Gespräch (Duplex)"),
-                ("wake_word", "👂 Wake-Word ('Hey mile201')"),
+                ("wake_word", "👂 Wake-Word ('Hey Buddha')"),
                 ("off", "🔇 Stumm / Aus"),
             )
         ]
