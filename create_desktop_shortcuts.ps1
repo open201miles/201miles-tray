@@ -19,5 +19,9 @@ $oceanShortcut = $wsh.CreateShortcut($oceanShortcutPath)
 $oceanShortcut.TargetPath = $oceanCmd
 $oceanShortcut.WorkingDirectory = $PSScriptRoot
 $oceanShortcut.Description = "Startet den mile201 System Tray Steuerungsdienst"
+$buoyIcon = Join-Path $PSScriptRoot "assets\201miles-buoy.ico"
+if (Test-Path $buoyIcon) {
+    $oceanShortcut.IconLocation = "$buoyIcon,0"
+}
 $oceanShortcut.Save()
 Write-Host "Erstellt: $oceanShortcutPath"
