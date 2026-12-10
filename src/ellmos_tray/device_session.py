@@ -1,6 +1,7 @@
 """Pair a local mile201 Tray device and store its token in the OS vault."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -22,6 +23,26 @@ class CredentialStore(Protocol):
     def get_password(self, service: str, username: str) -> str | None: ...
     def set_password(self, service: str, username: str, password: str) -> None: ...
     def delete_password(self, service: str, username: str) -> None: ...
+
+
+class _WindowsDeviceStore:
+    def __init__(self, vault: CredentialStore):
+        self._vault = vault
+
+    @staticmethod
+    def _service_for_origin(service: str, origin: str) -> str:
+        # WinVault writes to the service itself before consulting the username.
+        origin_digest = hashlib.sha256(origin.encode("ascii")).hexdigest()
+        return f"{service}.{origin_digest}"
+
+    def get_password(self, service: str, username: str) -> str | None:
+        return self._vault.get_password(self._service_for_origin(service, username), username)
+
+    def set_password(self, service: str, username: str, password: str) -> None:
+        self._vault.set_password(self._service_for_origin(service, username), username, password)
+
+    def delete_password(self, service: str, username: str) -> None:
+        self._vault.delete_password(self._service_for_origin(service, username), username)
 
 
 def open_device_store() -> CredentialStore:
@@ -48,6 +69,8 @@ def open_device_store() -> CredentialStore:
             "Der native Systemtresor ist nicht verfügbar. Installiere ellmos-tray[device] "
             "und entsperre den Systemtresor."
         ) from None
+    if sys.platform == "win32":
+        return _WindowsDeviceStore(vault)
     return vault
 
 

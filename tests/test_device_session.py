@@ -2,10 +2,12 @@ import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+from types import ModuleType
 
 import pytest
 
 from ellmos_tray import __main__ as cli
+from ellmos_tray import device_session
 from ellmos_tray.client import ControlApiClient, normalize_device_origin
 from ellmos_tray.device_session import (
     SERVICE,
@@ -129,6 +131,52 @@ def test_enroll_and_revoke_are_bound_to_the_explicit_origin(local_hosts, monkeyp
     unpair_device(origin, store)
     assert store.entries == {}
     assert client.get_status() is None
+
+
+def test_windows_vault_uses_a_separate_bare_service_target_per_origin(local_hosts, monkeypatch):
+    class WinVault:
+        priority = 5
+
+        def __init__(self):
+            self.entries = {}
+
+        def get_password(self, service, origin):
+            assert service != SERVICE
+            entry = self.entries.get(service)
+            return entry[1] if entry and entry[0] == origin else None
+
+        def set_password(self, service, origin, password):
+            assert service != SERVICE
+            self.entries[service] = (origin, password)
+
+        def delete_password(self, service, origin):
+            assert service != SERVICE
+            assert self.entries[service][0] == origin
+            del self.entries[service]
+
+    vault = WinVault()
+    windows = ModuleType("keyring.backends.Windows")
+    windows.WinVaultKeyring = lambda: vault
+    monkeypatch.setitem(sys.modules, windows.__name__, windows)
+    monkeypatch.setattr(device_session.sys, "platform", "win32")
+    store = device_session.open_device_store()
+    first_port, second_port, _, _ = local_hosts
+    first = f"http://127.0.0.1:{first_port}"
+    second = f"http://127.0.0.1:{second_port}"
+
+    pair_device(first + "/", CODE, store)
+    pair_device(second, CODE, store)
+
+    assert set(vault.entries.values()) == {(first, TOKEN), (second, TOKEN)}
+    assert all(target.startswith(SERVICE + ".") for target in vault.entries)
+    assert stored_device_token(first, store) == stored_device_token(second + "/", store) == TOKEN
+
+    unpair_device(first, store)
+    assert stored_device_token(first, store) is None
+    assert stored_device_token(second, store) == TOKEN
+
+    unpair_device(second, store)
+    assert vault.entries == {}
 
 
 def test_pairing_code_and_bearer_are_not_redirected(local_hosts):
