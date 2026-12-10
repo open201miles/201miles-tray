@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -14,6 +15,15 @@ from urllib.parse import quote, urlsplit
 from ellmos_tray.navigation import is_safe_http_url, normalize_gui_url
 
 MAX_API_RESPONSE_BYTES = 4 * 1024 * 1024  # 4 MiB ceiling against unbounded HTTP responses (CWE-400)
+DEVICE_TOKEN = re.compile(r"m201d_[A-Za-z0-9_-]{43}")
+
+
+def normalize_device_origin(value: str) -> str:
+    """Resolve the explicit numeric loopback origin used for mile201 pairing."""
+    origin = re.fullmatch(r"http://(127\.0\.0\.1|\[::1\]):([0-9]{1,5})/?", value)
+    if origin is None or not 1 <= int(origin[2]) <= 65535:
+        raise ValueError("mile201 erwartet eine HTTP-Loopback-Adresse mit explizitem Port.")
+    return f"http://{origin[1]}:{int(origin[2])}"
 
 
 class _NoControlRedirect(urllib.request.HTTPRedirectHandler):
@@ -25,6 +35,10 @@ class _NoControlRedirect(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
         return None
+
+
+def _direct_opener() -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoControlRedirect())
 
 
 def _is_same_origin(url_a: str, url_b: str) -> bool:
@@ -102,20 +116,31 @@ class ControlApiClient:
         ollama_url: str | None = None,
         telegram_url: str = "https://t.me/bach_assistant_bot",
         auth_header: str | None = None,
+        *,
+        device_origin: str | None = None,
     ):
+        self._device_origin = normalize_device_origin(device_origin) if device_origin is not None else None
+        if self._device_origin:
+            address = urlsplit(self._device_origin)
+            host = address.hostname or host
+            port = address.port or port
         self.host = host
         self.port = port
-        self.base_url = f"http://{host}:{port}"
+        self.base_url = self._device_origin or f"http://{host}:{port}"
         self.gui_url = normalize_gui_url(
-            gui_url or os.environ.get("ELLMOS_GUI_URL")
+            self._device_origin or gui_url or os.environ.get("ELLMOS_GUI_URL")
             or os.environ.get("BACH_GUI_URL") or f"http://{host}:8000"
         )
-        self.ollama_url = ollama_url or f"http://{host}:11434"
+        host_literal = f"[{host}]" if self._device_origin and ":" in host else host
+        self.ollama_url = ollama_url or f"http://{host_literal}:11434"
         clean_telegram = telegram_url.strip()
         if not is_safe_http_url(clean_telegram):
             raise ValueError("Messenger-Adresse muss eine vollständige HTTP(S)-Adresse sein.")
         self.telegram_url = clean_telegram
-        self._auth_header = _resolve_auth_header(auth_header)
+        if self._device_origin:
+            self.auth_header = auth_header
+        else:
+            self._auth_header = _resolve_auth_header(auth_header)
 
     @property
     def auth_header(self) -> str | None:
@@ -123,6 +148,10 @@ class ControlApiClient:
 
     @auth_header.setter
     def auth_header(self, value: str | None) -> None:
+        if self._device_origin and value is not None and (
+            not value.startswith("Bearer ") or not DEVICE_TOKEN.fullmatch(value.removeprefix("Bearer "))
+        ):
+            raise ValueError("Ungültiges mile201-Geräteformat.")
         self._auth_header = _sanitize_header_value(value)
 
     def api_request(
@@ -135,10 +164,12 @@ class ControlApiClient:
     ) -> dict[str, Any] | None:
         """Sends an HTTP request with JSON encoding and returns decoded JSON."""
         target_base = base or self.base_url
+        if self._device_origin and not (path.startswith("/") and not path.startswith("//")):
+            return None
         url = target_base + path
         data = json.dumps(body).encode("utf-8") if body is not None else None
         headers = {"Content-Type": "application/json"} if data else {}
-        if self._auth_header and target_base == self.base_url:
+        if self._auth_header and target_base == (self._device_origin or self.base_url):
             headers["Authorization"] = self._auth_header
 
         req = urllib.request.Request(
@@ -148,16 +179,12 @@ class ControlApiClient:
             headers=headers,
         )
         try:
-            use_no_redirect = (
+            use_no_redirect = self._device_origin is not None or (
                 "Authorization" in headers
                 and getattr(urllib.request.urlopen, "__module__", "") == "urllib.request"
             )
             if use_no_redirect:
-                opener = urllib.request.build_opener(
-                    urllib.request.ProxyHandler({}),
-                    _NoControlRedirect(),
-                )
-                ctx = opener.open(req, timeout=timeout)
+                ctx = _direct_opener().open(req, timeout=timeout)
             else:
                 ctx = urllib.request.urlopen(req, timeout=timeout)
             with ctx as resp:
