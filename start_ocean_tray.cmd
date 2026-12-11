@@ -17,5 +17,5 @@ if not defined PYW_BIN (
     exit /b 1
 )
 
-start "" "%PYW_BIN%" -m ellmos_tray --brand mile201 --host 127.0.0.1 --port 8081 %* >> "%~dp0tray.err.log" 2>&1
+start "" "%PYW_BIN%" -m ellmos_tray --brand mile201 %* >> "%~dp0tray.err.log" 2>&1
 endlocal

@@ -3,7 +3,7 @@
   "publisher": "CN=open201miles-OpenSource",
   "publisher_display": "open201miles",
   "identity_name": "open201miles.mile201Tray",
-  "version": "0.1.2.0",
+  "version": "0.1.3.0",
   "description": "Pluggable System Tray and Desktop Quick Control Client for mile201 and mile200 (legacy BACH) local AI environments.",
   "executable": "ellmos-tray.exe",
   "capabilities": [

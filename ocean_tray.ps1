@@ -1,9 +1,16 @@
 param(
     [string]$HostAddress = "127.0.0.1",
+    [ValidateRange(1, 65535)]
     [int]$ControlPort = 8081,
+    [ValidateRange(1, 65535)]
     [int]$GuiPort = 8000
 )
 
-$pythonExe = "C:\Program Files\Python312\pythonw.exe"
-$trayScript = "C:\_Local_DEV\repos\bach\system\hub\_services\chat\chat_tray.py"
-Start-Process -FilePath $pythonExe -ArgumentList @($trayScript, "--host", $HostAddress, "--port", "$ControlPort", "--gui-port", "$GuiPort", "--remote", "--brand", "mile201")
+if ([Uri]::CheckHostName($HostAddress) -eq [UriHostNameType]::Unknown) {
+    throw "HostAddress must be a hostname or IP address."
+}
+
+$guiUri = [UriBuilder]::new("http", $HostAddress, $GuiPort).Uri
+$launcher = Join-Path $PSScriptRoot "start_ocean_tray.cmd"
+& $launcher --host $guiUri.Host --port $ControlPort --gui-url $guiUri.AbsoluteUri
+exit $LASTEXITCODE
