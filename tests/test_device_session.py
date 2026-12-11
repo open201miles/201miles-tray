@@ -249,3 +249,53 @@ def test_parallel_pairing_cli_refuses_before_prompt(monkeypatch, capsys):
         cli.main()
     assert result.value.code == 1
     assert "Gerätekopplung ist bereits in Arbeit" in capsys.readouterr().err
+
+
+def test_regular_windows_start_offers_the_device_window_before_a_tray_can_open(monkeypatch):
+    origin = "http://127.0.0.1:8000"
+    store = FixtureStore()
+    monkeypatch.setattr(cli.sys, "platform", "win32")
+    monkeypatch.setattr(sys, "argv", ["ellmos-tray", "--mile201-origin", origin])
+    monkeypatch.setattr(cli, "open_device_store", lambda: store)
+    observed = []
+
+    def window(value, vault, *, offer_tray_start):
+        observed.append((value, vault, offer_tray_start))
+        return None
+
+    monkeypatch.setattr(cli, "_open_device_window", window)
+    monkeypatch.setattr(cli, "TrayApp", lambda **_: pytest.fail("closing the window must not open the tray"))
+    cli.main()
+    assert observed == [(origin, store, True)]
+
+
+def test_windows_tray_management_removes_in_memory_authorization_after_revocation(monkeypatch):
+    origin = "http://127.0.0.1:8000"
+    store = FixtureStore()
+    store.set_password(SERVICE, origin, TOKEN)
+    monkeypatch.setattr(cli.sys, "platform", "win32")
+    monkeypatch.setattr(sys, "argv", ["ellmos-tray", "--mile201-origin", origin])
+    monkeypatch.setattr(cli, "open_device_store", lambda: store)
+    monkeypatch.setattr(cli, "acquire_single_instance_lock", lambda _: object())
+    stopped = []
+
+    class Tray:
+        def __init__(self, client, **_):
+            self.client = client
+
+        def run(self):
+            assert self.client.auth_header == f"Bearer {TOKEN}"
+            self.device_window()
+            assert self.client.auth_header is None
+
+        def stop(self):
+            stopped.append(True)
+
+    def window(address, vault, *, offer_tray_start):
+        assert address == origin and vault is store and not offer_tray_start
+        store.delete_password(SERVICE, origin)
+
+    monkeypatch.setattr(cli, "TrayApp", Tray)
+    monkeypatch.setattr(cli, "_open_device_window", window)
+    cli.main()
+    assert stopped

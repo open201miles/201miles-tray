@@ -131,6 +131,8 @@ class MenuBuilder:
                 self.app.branding.notification_title,
             )
 
+        if self.app.device_window is not None:
+            items.append(pystray.MenuItem("Gerätezugang …", lambda *_: self.app.device_window()))
         items.append(pystray.MenuItem("Geräteabnahme prüfen", _trigger_device_check))
 
         items.append(pystray.Menu.SEPARATOR)

@@ -86,6 +86,11 @@ ellmos-tray --mile201-origin http://127.0.0.1:8000
 
 Gib den Code in der verdeckten Eingabe ein. Verwende den tatsächlichen Hauptport
 des Hosts auch dann, wenn dieser zusätzlich einen eigenen Control-Port anbietet.
+Unter Windows öffnet der normale Start ohne gespeicherten Zugang ein Gerätefenster mit
+verdeckter Code-Eingabe. Ein gekoppeltes Tray öffnet dieselbe Ansicht über **Gerätezugang …**.
+Mit `--device-window` lässt sie sich bei einem Neustart auch direkt aufrufen. Das Fenster
+benötigt Windows-Python mit Tcl/Tk. Die Terminal-Befehle stehen weiterhin zur Verfügung.
+
 Der Tray sendet authentifizierte Anfragen an die gewählte numerische Loopback-Adresse.
 Der Gerätezugang liegt in der Windows-Anmeldeinformationsverwaltung, im
 macOS-Schlüsselbund oder im Linux Secret Service. Ist der native Tresor nicht

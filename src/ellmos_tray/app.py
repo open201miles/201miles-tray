@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from enum import StrEnum
 from typing import Any
 
@@ -114,6 +115,7 @@ class TrayApp:
         self._stop_event = threading.Event()
         self._instance_lock: Any | None = None
         self.icon: Any = None
+        self.device_window: Callable[[], None] | None = None
 
     @property
     def current_poll_interval(self) -> float:

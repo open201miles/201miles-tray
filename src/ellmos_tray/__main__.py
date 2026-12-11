@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import warnings
+from contextlib import contextmanager
 from pathlib import Path
 
 from ellmos_tray.app import TrayApp
@@ -26,12 +27,20 @@ from ellmos_tray.lock import acquire_single_instance_lock, release_single_instan
 from ellmos_tray.runner import LegacyBachIdleRunner, PassiveTaskDelegate
 
 
-def _update_device_registration(origin: str, store: CredentialStore, *, pair: bool) -> None:
+@contextmanager
+def _device_registration_lock():
     lock_path = TrayBranding.mile201().get_lock_file().with_name("device-pairing.lock")
     handle = acquire_single_instance_lock(lock_path)
     if handle is None:
         raise DeviceSessionError("Die Gerätekopplung ist bereits in Arbeit oder der Lock ist nicht verfügbar.")
     try:
+        yield
+    finally:
+        release_single_instance_lock(handle)
+
+
+def _update_device_registration(origin: str, store: CredentialStore, *, pair: bool) -> None:
+    with _device_registration_lock():
         if pair:
             if not sys.stdin.isatty():
                 raise DeviceSessionError("Gib den Einmalcode in einem interaktiven Terminal ein.")
@@ -43,8 +52,20 @@ def _update_device_registration(origin: str, store: CredentialStore, *, pair: bo
         else:
             unpair_device(origin, store)
             print("Der Tray-Gerätezugang ist widerrufen.")
-    finally:
-        release_single_instance_lock(handle)
+
+
+def _open_device_window(origin: str, store: CredentialStore, *, offer_tray_start: bool) -> str | None:
+    from ellmos_tray.device_window import show_device_window
+
+    def pair(code: str) -> None:
+        with _device_registration_lock():
+            pair_device(origin, code, store)
+
+    def revoke() -> None:
+        with _device_registration_lock():
+            unpair_device(origin, store)
+
+    return show_device_window(origin, store, pair, revoke, offer_tray_start=offer_tray_start)
 
 
 def main() -> None:
@@ -57,6 +78,7 @@ def main() -> None:
     pairing = parser.add_mutually_exclusive_group()
     pairing.add_argument("--pair-device", action="store_true", help="Tray per Einmalcode koppeln und beenden")
     pairing.add_argument("--unpair-device", action="store_true", help="Tray-Gerätezugang widerrufen und beenden")
+    pairing.add_argument("--device-window", action="store_true", help="Windows-Gerätefenster vor dem Tray-Start öffnen")
     parser.add_argument(
         "--gui-url", default=None,
         help="Separate GUI-Basisadresse einschließlich eines optionalen Basispfads",
@@ -105,6 +127,11 @@ def main() -> None:
 
     if (args.pair_device or args.unpair_device) and args.mile201_origin is None:
         parser.error("--pair-device und --unpair-device benötigen --mile201-origin")
+    if args.device_window and (
+        sys.platform != "win32" or args.mile201_origin is None or
+        args.check_device or args.smoke_promptboard or args.store_preflight
+    ):
+        parser.error("--device-window benötigt einen regulären Windows-Start mit --mile201-origin")
     if args.mile201_origin is not None and args.gui_url is not None:
         parser.error("--mile201-origin legt auch die GUI-Adresse fest")
 
@@ -139,6 +166,7 @@ def main() -> None:
     gui_url = args.gui_url
     if not gui_url and args.brand in ("ocean", "mile201"):
         gui_url = os.environ.get("OCEAN_GUI_URL") or os.environ.get("MILE201_GUI_URL")
+    interactive_device = False
     if args.mile201_origin is not None:
         try:
             origin = normalize_device_origin(args.mile201_origin)
@@ -147,6 +175,11 @@ def main() -> None:
                 _update_device_registration(origin, store, pair=args.pair_device)
                 return
             token = stored_device_token(origin, store)
+            interactive_device = sys.platform == "win32" and not (args.check_device or args.smoke_promptboard)
+            if interactive_device and (token is None or args.device_window):
+                token = _open_device_window(origin, store, offer_tray_start=True)
+                if token is None:
+                    return
             if token is None:
                 raise DeviceSessionError("Kopple das Tray zunächst mit --pair-device.")
             client = ControlApiClient(device_origin=origin, auth_header=f"Bearer {token}")
@@ -157,6 +190,21 @@ def main() -> None:
     else:
         client = ControlApiClient(host=args.host, port=args.port, gui_url=gui_url)
     tray = TrayApp(branding=branding, client=client, host=client.host, port=client.port, runner=runner)
+    if interactive_device:
+        def manage_device() -> None:
+            try:
+                _open_device_window(origin, store, offer_tray_start=False)
+                current = stored_device_token(origin, store)
+            except DeviceSessionError as error:
+                tray.notify(str(error), branding.notification_title)
+                return
+            if current is None:
+                client.auth_header = None
+                tray.stop()
+            else:
+                client.auth_header = f"Bearer {current}"
+
+        tray.device_window = manage_device
 
     if args.smoke_promptboard:
         print(json.dumps(tray.prompt_manager.smoke_snapshot(), ensure_ascii=False, indent=2))
