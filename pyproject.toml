@@ -35,6 +35,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+device = ["keyring>=25,<26"]
 dev = [
     "pytest>=8.0",
     "ruff>=0.11",

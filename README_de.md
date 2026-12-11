@@ -73,6 +73,33 @@ Geräteabnahme-Check durchführen:
 ellmos-tray --check-device
 ```
 
+### Mit dem lokalen mile201-Host koppeln
+
+Installiere das optionale Extra `device` (`python -m pip install ".[device]"` aus dem Quellordner).
+Erzeuge in einem lokalen Terminal einen Einmalcode für den Workspace des laufenden Hosts:
+
+```bash
+mile201 devices pair --workspace /pfad/zum/workspace
+ellmos-tray --mile201-origin http://127.0.0.1:8000 --pair-device
+ellmos-tray --mile201-origin http://127.0.0.1:8000
+```
+
+Gib den Code in der verdeckten Eingabe ein. Verwende den tatsächlichen Hauptport
+des Hosts auch dann, wenn dieser zusätzlich einen eigenen Control-Port anbietet.
+Unter Windows öffnet der normale Start ohne gespeicherten Zugang ein Gerätefenster mit
+verdeckter Code-Eingabe. Ein gekoppeltes Tray öffnet dieselbe Ansicht über **Gerätezugang …**.
+Mit `--device-window` lässt sie sich bei einem Neustart auch direkt aufrufen. Das Fenster
+benötigt Windows-Python mit Tcl/Tk. Die Terminal-Befehle stehen weiterhin zur Verfügung.
+
+Der Tray sendet authentifizierte Anfragen an die gewählte numerische Loopback-Adresse.
+Der Gerätezugang liegt in der Windows-Anmeldeinformationsverwaltung, im
+macOS-Schlüsselbund oder im Linux Secret Service. Ist der native Tresor nicht
+verfügbar, bricht die Kopplung ab.
+
+Mit `ellmos-tray --mile201-origin http://127.0.0.1:8000 --unpair-device` widerrufst
+du das Gerät und entfernst den Tresoreintrag. Am Host kannst du Geräte außerdem
+mit `mile201 devices list` und `mile201 devices revoke` im selben Workspace verwalten.
+
 Windows-Store & MSIX Preflight-Check:
 ```bash
 ellmos-tray --store-preflight
