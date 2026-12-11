@@ -2,7 +2,7 @@ import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
@@ -158,7 +158,7 @@ def test_windows_vault_uses_a_separate_bare_service_target_per_origin(local_host
     windows = ModuleType("keyring.backends.Windows")
     windows.WinVaultKeyring = lambda: vault
     monkeypatch.setitem(sys.modules, windows.__name__, windows)
-    monkeypatch.setattr(device_session.sys, "platform", "win32")
+    monkeypatch.setattr(device_session, "sys", SimpleNamespace(platform="win32"))
     store = device_session.open_device_store()
     first_port, second_port, _, _ = local_hosts
     first = f"http://127.0.0.1:{first_port}"
