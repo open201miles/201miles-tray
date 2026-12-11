@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ellmos-tray"
-version = "0.1.2"
+version = "0.1.3"
 description = "Pluggable, modular system tray and quick control client for mile201 and mile200 (legacy BACH) desktop environments"
 readme = "README.md"
 license = "MIT"

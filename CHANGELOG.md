@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Publish macOS tray icon and menu updates on the Cocoa main thread.
+- Route the mile201 PowerShell launcher through the modular tray and retain its separate Control API and GUI endpoints.
+
 ### Security
 - Removed hardcoded personal macOS path in `LegacyBachIdleRunner._detect_repo_dir()` (`src/ellmos_tray/runner.py`), replacing it with user-neutral `Path.home() / "services" / "bach"`.
 - Hardened `ControlApiClient` (`src/ellmos_tray/client.py`) against `CR`/`LF`/`NUL` HTTP header injection (`CWE-113`), added a `4 MiB` response payload ceiling (`MAX_API_RESPONSE_BYTES`, `CWE-400`), URL-encoded `chat_id` query parameters in `get_history()`, and validated `telegram_url` against `is_safe_http_url()`.
