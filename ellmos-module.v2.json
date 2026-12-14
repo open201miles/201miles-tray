@@ -1,13 +1,13 @@
 {
   "schema": "ellmos.module.v2",
   "id": "ellmos-tray",
-  "display_name": "ellmos-tray",
-  "version": "0.1.2",
+  "display_name": "mile201 Tray",
+  "version": "0.1.3",
   "category": "runtime",
   "kind": "ui",
   "status": "active",
   "visibility": "public",
-  "description": "Pluggable, modular system tray and quick control client for ELLMOS and BACH desktop environments.",
+  "description": "Pluggable, modular system tray and quick control client for mile201 and mile200 (legacy BACH) desktop environments.",
   "package": "ellmos-tray",
   "entrypoints": {
     "cli": "ellmos-tray = ellmos_tray.__main__:main"
@@ -44,7 +44,7 @@
   "source_of_truth": {
     "type": "git-repository",
     "path": ".",
-    "repository": "https://github.com/ellmos-ai/ellmos-tray"
+    "repository": "https://github.com/open201miles/201miles-tray"
   },
   "adapters": []
 }

@@ -12,7 +12,7 @@ from ellmos_tray.process import BackendProcessManager, ProcessOwnership
 from ellmos_tray.prompts import PromptManager
 from ellmos_tray.runner import LegacyBachIdleRunner, PassiveTaskDelegate, TaskExecutionDelegate
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = [
     "BackendProcessManager",

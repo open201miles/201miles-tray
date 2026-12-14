@@ -131,6 +131,8 @@ class MenuBuilder:
                 self.app.branding.notification_title,
             )
 
+        if self.app.device_window is not None:
+            items.append(pystray.MenuItem("Gerätezugang …", lambda *_: self.app.device_window()))
         items.append(pystray.MenuItem("Geräteabnahme prüfen", _trigger_device_check))
 
         items.append(pystray.Menu.SEPARATOR)
@@ -375,7 +377,7 @@ class MenuBuilder:
                 checked=lambda item, pk=p_key, tp=talk_persona: tp == pk,
             )
             for p_key, label in (
-                ("buddha", "🧘 Buddha (Zentrales Bewusstsein)"),
+                ("buddha", "🧘 mile201 Kern (Zentrales Bewusstsein)"),
                 ("claude", "🎭 Claude (Architektur & Tiefe)"),
                 ("gemini", "✨ Gemini (Research & Multimodal)"),
                 ("codex", "⚙️ GPT / Codex (Engineering)"),
@@ -417,7 +419,7 @@ class MenuBuilder:
             ),
         ]
         items.append(pystray.MenuItem(
-            f"📻 Buddha Talk [{talk_mode_labels.get(talk_mode, talk_mode)} · Klasse 1]: {talk_model}",
+            f"📻 mile201 Talk [{talk_mode_labels.get(talk_mode, talk_mode)} · Klasse 1]: {talk_model}",
             pystray.Menu(*talk_subitems),
         ))
 

@@ -1,8 +1,8 @@
 # Third-Party Licenses & Level-1 SBOM (`ellmos-tray`)
 
-- **Package:** `ellmos-tray` (`0.1.2`)
+- **Package:** `ellmos-tray` (`0.1.3`)
 - **Project License:** `MIT` (see [LICENSE](LICENSE))
-- **Repository:** <https://github.com/ellmos-ai/ellmos-tray>
+- **Repository:** <https://github.com/open201miles/201miles-tray>
 - **Re-Audit:** `2026-11-15`
 
 ---

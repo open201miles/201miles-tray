@@ -1,8 +1,8 @@
 # Privacy Policy / Datenschutzerklärung
 
 - **Last updated:** November 15, 2026
-- **Product:** ELLMOS Tray / Open Ocean Desktop Control Client
-- **Publisher:** ELLMOS AI Open Source
+- **Product:** mile201 Tray (`201miles-tray` Desktop Control Client)
+- **Publisher:** open201miles Open Source
 
 ---
 

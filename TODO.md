@@ -1,8 +1,8 @@
 # Pre-Release & Maintenance TODO: ellmos-tray
 
 **Last Checked:** 2026-11-23
-**Target Repo:** `ellmos-ai/ellmos-tray`
-**Current Package Version:** `0.1.2`
+**Target Repo:** `open201miles/201miles-tray`
+**Current Package Version:** `0.1.3`
 
 ---
 

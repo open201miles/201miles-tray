@@ -1,6 +1,6 @@
 """
 Branding and appearance configuration for ellmos-tray.
-Allows seamless switching between ELLMOS, BACH, and OCEAN brandings.
+Allows seamless switching between mile201 and mile200 (legacy BACH) brandings.
 """
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ from typing import Any
 class TrayBranding:
     """Configuration class defining the branding, names, icons and labels of the tray."""
 
-    app_id: str = "ellmos-tray"
-    app_title: str = "ELLMOS System Tray"
-    icon_char: str = "E"
+    app_id: str = "mile201-tray"
+    app_title: str = "mile201 System Tray"
+    icon_char: str = "201"
     icon_path: Path | None = None
-    notification_title: str = "ELLMOS"
+    notification_title: str = "mile201"
     lock_file: Path | None = None
 
     # Colors (RGBA)
@@ -41,8 +41,8 @@ class TrayBranding:
     })
 
     # Navigation link labels
-    gui_label: str = "Oberfläche öffnen"
-    chat_label: str = "Web Chat"
+    gui_label: str = "mile201 öffnen"
+    chat_label: str = "mile201 Chat"
     activity_label: str = "Aktivitätsanzeige"
     messenger_label: str = "Telegram"
 
@@ -50,68 +50,110 @@ class TrayBranding:
         """Returns the canonical single-instance lock file path for this branding."""
         if self.lock_file:
             return self.lock_file
-        if self.app_id.startswith("bach"):
+        if self.app_id.startswith(("bach", "mile200")):
             return Path.home() / ".bach" / "chat_tray.lock"
         if self.app_id.startswith("ocean"):
             return Path.home() / ".ocean" / "tray.lock"
-        return Path.home() / ".ellmos" / "tray.lock"
+        if self.app_id.startswith("ellmos"):
+            return Path.home() / ".ellmos" / "tray.lock"
+        return Path.home() / ".mile201" / "tray.lock"
+
+    @classmethod
+    def mile201(cls) -> TrayBranding:
+        """Factory for the default mile201 branding."""
+        return cls(
+            app_id="mile201-tray",
+            app_title="mile201 System Tray",
+            icon_char="201",
+            notification_title="mile201",
+            lock_file=Path.home() / ".mile201" / "tray.lock",
+            slot_labels={
+                "buddha_chat": "💬 mile201 Chat",
+                "buddha_always_on": "⚡ Always-On Worker",
+                "buddha_connector": "📱 Connector",
+            },
+            gui_label="mile201 öffnen",
+            chat_label="mile201 Chat",
+            activity_label="Aktivitätsanzeige",
+            messenger_label="Telegram",
+        )
+
+    @classmethod
+    def mile200(cls) -> TrayBranding:
+        """Factory for the legacy BACH (mile200) branding."""
+        return cls(
+            app_id="mile200-system",
+            app_title="mile200 (Legacy)",
+            icon_char="200",
+            notification_title="mile200",
+            lock_file=Path.home() / ".bach" / "chat_tray.lock",
+            slot_labels={
+                "buddha_chat": "💬 mile200 Chat",
+                "buddha_always_on": "⚡ mile200 Always-On",
+                "buddha_connector": "📱 mile200 Connector",
+            },
+            gui_label="mile200 öffnen",
+            chat_label="mile200 Chat",
+            activity_label="Aktivitätsanzeige",
+            messenger_label="Telegram",
+        )
 
     @classmethod
     def ellmos(cls) -> TrayBranding:
-        """Factory for the default ELLMOS branding."""
+        """Compatibility alias preset with mile201 visible branding."""
         return cls(
             app_id="ellmos-tray",
-            app_title="ELLMOS System Tray",
-            icon_char="E",
-            notification_title="ELLMOS",
+            app_title="mile201 System Tray",
+            icon_char="201",
+            notification_title="mile201",
             lock_file=Path.home() / ".ellmos" / "tray.lock",
             slot_labels={
                 "buddha_chat": "💬 Chat",
                 "buddha_always_on": "⚡ Always-On Worker",
                 "buddha_connector": "📱 Connector",
             },
-            gui_label="ELLMOS öffnen",
-            chat_label="ELLMOS Chat",
+            gui_label="mile201 öffnen",
+            chat_label="mile201 Chat",
             activity_label="Aktivitätsanzeige",
             messenger_label="Telegram",
         )
 
     @classmethod
     def bach(cls) -> TrayBranding:
-        """Factory for the BACH OS branding (100% parity with legacy chat_tray.py)."""
+        """Legacy BACH OS preset rebranded visibly to mile200."""
         return cls(
             app_id="bach-system",
-            app_title="BACH System",
-            icon_char="B",
-            notification_title="BACH",
+            app_title="mile200 (Legacy)",
+            icon_char="200",
+            notification_title="mile200",
             lock_file=Path.home() / ".bach" / "chat_tray.lock",
             slot_labels={
-                "buddha_chat": "💬 Buddha Chat",
-                "buddha_always_on": "⚡ Buddha Always-On",
-                "buddha_connector": "📱 Buddha Connector",
+                "buddha_chat": "💬 mile200 Chat",
+                "buddha_always_on": "⚡ mile200 Always-On",
+                "buddha_connector": "📱 mile200 Connector",
             },
-            gui_label="BACH öffnen",
-            chat_label="Buddha Chat",
+            gui_label="mile200 öffnen",
+            chat_label="mile200 Chat",
             activity_label="Aktivitätsanzeige",
             messenger_label="Telegram",
         )
 
     @classmethod
     def ocean(cls) -> TrayBranding:
-        """Factory for Open Ocean branding."""
+        """Legacy Ocean preset rebranded visibly to mile201."""
         return cls(
             app_id="ocean-tray",
-            app_title="Open Ocean Tray",
-            icon_char="O",
-            notification_title="OCEAN",
+            app_title="mile201 System Tray",
+            icon_char="201",
+            notification_title="mile201",
             lock_file=Path.home() / ".ocean" / "tray.lock",
             slot_labels={
-                "buddha_chat": "💬 Ocean Chat",
-                "buddha_always_on": "⚡ Ocean Worker",
-                "buddha_connector": "📱 Ocean Connector",
+                "buddha_chat": "💬 mile201 Chat",
+                "buddha_always_on": "⚡ mile201 Worker",
+                "buddha_connector": "📱 mile201 Connector",
             },
-            gui_label="Ocean öffnen",
-            chat_label="Ocean Chat",
+            gui_label="mile201 öffnen",
+            chat_label="mile201 Chat",
             activity_label="Aktivitätsanzeige",
             messenger_label="Telegram",
         )

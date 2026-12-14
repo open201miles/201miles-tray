@@ -5,11 +5,13 @@ background polling, reconnect logic, crash/sleep recovery, and process ownership
 """
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from enum import StrEnum
 from typing import Any
 
@@ -22,6 +24,8 @@ from ellmos_tray.menu import MenuBuilder
 from ellmos_tray.process import BackendProcessManager
 from ellmos_tray.prompts import PromptManager
 from ellmos_tray.runner import PassiveTaskDelegate, TaskExecutionDelegate
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class ConnectionState(StrEnum):
@@ -47,7 +51,7 @@ class TrayApp:
         poll_interval: int = DEFAULT_POLL_INTERVAL,
         backend_manager: BackendProcessManager | None = None,
     ):
-        self.branding = branding or TrayBranding.ellmos()
+        self.branding = branding or TrayBranding.mile201()
         self.client = client or ControlApiClient(host=host, port=port)
         self.runner = runner or PassiveTaskDelegate()
         self.poll_interval = poll_interval
@@ -112,8 +116,11 @@ class TrayApp:
         self.sleep_recoveries_count: int = 0
 
         self._stop_event = threading.Event()
+        self._ui_update_lock = threading.Lock()
+        self._ui_update_pending = False
         self._instance_lock: Any | None = None
         self.icon: Any = None
+        self.device_window: Callable[[], None] | None = None
 
     @property
     def current_poll_interval(self) -> float:
@@ -287,9 +294,38 @@ class TrayApp:
 
     def update_ui(self) -> None:
         """Updates the tray icon image and menu items if running."""
-        if self.icon:
-            self.icon.icon = self.icon_image
-            self.icon.menu = self.menu_builder.build_menu()
+        if not self.icon:
+            return
+
+        if sys.platform == "darwin" and threading.current_thread() is not threading.main_thread():
+            with self._ui_update_lock:
+                if self._ui_update_pending:
+                    return
+                self._ui_update_pending = True
+
+            try:
+                # PyObjC's AppHelper schedules callbacks on Cocoa's main run loop.
+                from PyObjCTools.AppHelper import callAfter
+
+                callAfter(self._apply_ui_update)
+            except Exception:
+                with self._ui_update_lock:
+                    self._ui_update_pending = False
+                _LOGGER.exception("Tray-Update konnte nicht auf den macOS-Hauptthread wechseln")
+            return
+
+        self._apply_ui_update()
+
+    def _apply_ui_update(self) -> None:
+        """Applies the latest UI state on the platform event-loop thread."""
+        with self._ui_update_lock:
+            self._ui_update_pending = False
+
+        if self._stop_event.is_set() or not self.icon:
+            return
+
+        self.icon.icon = self.icon_image
+        self.icon.menu = self.menu_builder.build_menu()
 
     def notify(self, message: str, title: str | None = None) -> None:
         """Displays a desktop notification balloon."""

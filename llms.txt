@@ -4,7 +4,7 @@
 
 ## Summary
 
-`ellmos-tray` (`0.1.2`) decouples desktop tray UI observation (`pystray`, `Pillow`) from background agent/worker execution. By default it communicates over local loopback (`127.0.0.1`) with Control API (`8081`), GUI Dashboard (`8000`), and Ollama (`11434`), enforces single-instance OS locks (`msvcrt` / `fcntl.flock`), caches rendered tray icons (`IconCache`, `ThumbnailCache`), and provides a Windows Store / MSIX preflight validator (`tools/store_readiness.py`).
+`ellmos-tray` (`0.1.3`) decouples desktop tray UI observation (`pystray`, `Pillow`) from background agent/worker execution. By default it communicates over local loopback (`127.0.0.1`) with Control API (`8081`), GUI Dashboard (`8000`), and Ollama (`11434`), enforces single-instance OS locks (`msvcrt` / `fcntl.flock`), caches rendered tray icons (`IconCache`, `ThumbnailCache`), and provides a Windows Store / MSIX preflight validator (`tools/store_readiness.py`).
 
 ## Entry Points
 
@@ -35,4 +35,4 @@
 ## Last Checked
 
 - **Date:** `2026-11-23`
-- **Version:** `0.1.2`
+- **Version:** `0.1.3`

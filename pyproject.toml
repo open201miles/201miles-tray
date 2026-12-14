@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ellmos-tray"
-version = "0.1.2"
-description = "Pluggable, modular system tray and quick control client for ELLMOS and BACH desktop environments"
+version = "0.1.3"
+description = "Pluggable, modular system tray and quick control client for mile201 and mile200 (legacy BACH) desktop environments"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
@@ -44,21 +44,22 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+device = ["keyring>=25,<26"]
 dev = [
     "pytest>=8.0",
     "ruff>=0.11",
 ]
 
 [project.urls]
-Homepage = "https://github.com/ellmos-ai/ellmos-tray"
-Repository = "https://github.com/ellmos-ai/ellmos-tray.git"
-Issues = "https://github.com/ellmos-ai/ellmos-tray/issues"
-Changelog = "https://github.com/ellmos-ai/ellmos-tray/blob/master/CHANGELOG.md"
-Contributing = "https://github.com/ellmos-ai/ellmos-tray/blob/master/CONTRIBUTING.md"
-"Code of Conduct" = "https://github.com/ellmos-ai/ellmos-tray/blob/master/CODE_OF_CONDUCT.md"
-Security = "https://github.com/ellmos-ai/ellmos-tray/blob/master/SECURITY.md"
-"Privacy Policy" = "https://github.com/ellmos-ai/ellmos-tray/blob/master/PRIVACY_POLICY.md"
-"Third-Party Licenses" = "https://github.com/ellmos-ai/ellmos-tray/blob/master/THIRD_PARTY_LICENSES.md"
+Homepage = "https://github.com/open201miles/201miles-tray"
+Repository = "https://github.com/open201miles/201miles-tray.git"
+Issues = "https://github.com/open201miles/201miles-tray/issues"
+Changelog = "https://github.com/open201miles/201miles-tray/blob/master/CHANGELOG.md"
+Contributing = "https://github.com/open201miles/201miles-tray/blob/master/CONTRIBUTING.md"
+"Code of Conduct" = "https://github.com/open201miles/201miles-tray/blob/master/CODE_OF_CONDUCT.md"
+Security = "https://github.com/open201miles/201miles-tray/blob/master/SECURITY.md"
+"Privacy Policy" = "https://github.com/open201miles/201miles-tray/blob/master/PRIVACY_POLICY.md"
+"Third-Party Licenses" = "https://github.com/open201miles/201miles-tray/blob/master/THIRD_PARTY_LICENSES.md"
 
 [project.scripts]
 ellmos-tray = "ellmos_tray.__main__:main"
@@ -67,7 +68,7 @@ ellmos-tray = "ellmos_tray.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ellmos_tray = ["py.typed"]
+ellmos_tray = ["py.typed", "mile201_logo.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

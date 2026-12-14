@@ -6,12 +6,17 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from PIL import Image
 
     from ellmos_tray.branding import TrayBranding
+
+
+MILE201_LOGO_PATH = Path(__file__).resolve().parent / "mile201_logo.png"
+MILE201_LOGO_APP_IDS = frozenset({"mile201-tray", "ocean-tray", "ellmos-tray"})
 
 
 def get_status_color(
@@ -28,6 +33,12 @@ def get_status_color(
             return branding.color_full_mode
         return branding.color_connected
     return branding.color_disconnected
+
+
+def _uses_mile201_logo(branding: TrayBranding) -> bool:
+    """Return True only for explicit mile201-family presets using the '201' badge."""
+    normalized_app_id = (branding.app_id or "").strip().lower()
+    return normalized_app_id in MILE201_LOGO_APP_IDS and branding.icon_char == "201"
 
 
 def generate_tray_icon_uncached(
@@ -59,22 +70,33 @@ def generate_tray_icon_uncached(
         mode=mode,
         is_processing=is_processing,
     )
+    if override_char is None and _uses_mile201_logo(branding) and MILE201_LOGO_PATH.is_file():
+        try:
+            resampling = getattr(getattr(Image, "Resampling", Image), "LANCZOS", 1)
+            base_img = Image.open(MILE201_LOGO_PATH).convert("RGBA").resize((64, 64), resampling)
+            draw = ImageDraw.Draw(base_img)
+            draw.ellipse([40, 40, 61, 61], fill=color, outline=(12, 18, 28, 255), width=2)
+            return base_img
+        except Exception:
+            pass
+
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     draw.rounded_rectangle([4, 4, 60, 60], radius=12, fill=color)
 
     char = override_char if override_char is not None else branding.icon_char
+    font_size = 22 if len(char) > 1 else 32
     font: Any = None
     if font_provider:
-        font = font_provider(None, 32)
+        font = font_provider(None, font_size)
     else:
         try:
             if sys.platform == "darwin":
-                font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 32)
+                font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", font_size)
             elif sys.platform == "win32":
-                font = ImageFont.truetype("arial", 32)
+                font = ImageFont.truetype("arial", font_size)
             else:
-                font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 32)
+                font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", font_size)
         except OSError:
             try:
                 font = ImageFont.load_default()

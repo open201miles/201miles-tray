@@ -20,6 +20,6 @@ assignees: []
 
 - OS (Windows / macOS / Linux):
 - Python version:
-- `ellmos-tray` version (`0.1.2`):
+- `ellmos-tray` version (`0.1.3`):
 - Branding (`ellmos` / `bach` / `ocean`):
 - Output of `ellmos-tray --check-device` (optional, remove any sensitive paths):

@@ -2,9 +2,9 @@
   <img src="assets/banner.svg" alt="ellmos-tray banner" width="100%">
 </p>
 
-# ellmos-tray
+# 201miles-tray (`mile201 Tray`)
 
-[![Version](https://img.shields.io/badge/Version-0.1.2-blue.svg)](pyproject.toml)
+[![Version](https://img.shields.io/badge/Version-0.1.3-blue.svg)](pyproject.toml)
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-79%20bestanden-brightgreen.svg)](tests/)
@@ -12,16 +12,16 @@
 
 **Sprache / Language:** [English](README.md) | **Deutsch** · **LLM / Agent:** [llms.txt](llms.txt) · [SKILL.md](SKILL.md)
 
-**Pluggbarer System-Tray und Desktop-Steuerungs-Client für ELLMOS, BACH und OCEAN**
+**Pluggbarer System-Tray und Desktop-Steuerungs-Client für mile201 und mile200 (Legacy BACH)**
 
-`ellmos-tray` bietet eine plattformübergreifende (Windows, macOS, Linux) System-Tray-Anwendung und Schnellsteuerungs-Schnittstelle für lokale KI-Umgebungen. Es überführt die bewährten Desktop-Tray-Funktionen aus BACH OS in ein sauberes, eigenständiges und entkoppeltes Modul.
+`201miles-tray` (Python-Paket `ellmos-tray`) bietet eine plattformübergreifende (Windows, macOS, Linux) System-Tray-Anwendung und Schnellsteuerungs-Schnittstelle für lokale KI-Umgebungen. Es überführt die bewährten Desktop-Tray-Funktionen aus mile200 (Legacy BACH OS) in ein sauberes, eigenständiges und entkoppeltes Modul.
 
 ---
 
 ## Kernfunktionen
 
 1. **Pluggables Branding & Erscheinungsbild**
-   - Vorkonfigurierte Presets für **ELLMOS** (`"E"`), **BACH** (`"B"`) und **Open Ocean** (`"O"`).
+   - Vorkonfigurierte Presets für **mile201** (`--brand mile201`, Standard mit `open201miles`-Logo) und **mile200** (`--brand mile200`, Legacy BACH) sowie abwärtskompatible Aliase (`ellmos`, `bach`, `ocean`).
    - Vollständig anpassbare Anwendungs-IDs, Menübeschriftungen, Benachrichtigungstitel und Lock-Pfade.
    - Dynamische RGBA-Status-Icons, die den Betriebsstatus visualisieren (Safe-Modus = Grün, Full/Schreibrechte = Orange, Aktiv/Arbeitet = Blau, Getrennt = Rot).
 
@@ -61,25 +61,52 @@ Abhängigkeiten: `pystray>=0.19.5`, `Pillow>=10.0.0` (siehe [THIRD_PARTY_LICENSE
 
 ## CLI-Nutzung
 
-Standard-Start mit ELLMOS-Branding:
+Standard-Start mit mile201-Branding:
 ```bash
 ellmos-tray
 ```
 
-Start mit BACH-Branding:
+Start mit Legacy-mile200-Branding (ehemals BACH):
 ```bash
-ellmos-tray --brand bach
+ellmos-tray --brand mile200
 ```
 
-Start mit Open Ocean-Branding:
+Expliziter Start mit mile201-Branding:
 ```bash
-ellmos-tray --brand ocean
+ellmos-tray --brand mile201
 ```
 
 Geräteabnahme-Check durchführen:
 ```bash
 ellmos-tray --check-device
 ```
+
+### Mit dem lokalen mile201-Host koppeln
+
+Installiere das optionale Extra `device` (`python -m pip install ".[device]"` aus dem Quellordner).
+Erzeuge in einem lokalen Terminal einen Einmalcode für den Workspace des laufenden Hosts:
+
+```bash
+mile201 devices pair --workspace /pfad/zum/workspace
+ellmos-tray --mile201-origin http://127.0.0.1:8000 --pair-device
+ellmos-tray --mile201-origin http://127.0.0.1:8000
+```
+
+Gib den Code in der verdeckten Eingabe ein. Verwende den tatsächlichen Hauptport
+des Hosts auch dann, wenn dieser zusätzlich einen eigenen Control-Port anbietet.
+Unter Windows öffnet der normale Start ohne gespeicherten Zugang ein Gerätefenster mit
+verdeckter Code-Eingabe. Ein gekoppeltes Tray öffnet dieselbe Ansicht über **Gerätezugang …**.
+Mit `--device-window` lässt sie sich bei einem Neustart auch direkt aufrufen. Das Fenster
+benötigt Windows-Python mit Tcl/Tk. Die Terminal-Befehle stehen weiterhin zur Verfügung.
+
+Der Tray sendet authentifizierte Anfragen an die gewählte numerische Loopback-Adresse.
+Der Gerätezugang liegt in der Windows-Anmeldeinformationsverwaltung, im
+macOS-Schlüsselbund oder im Linux Secret Service. Ist der native Tresor nicht
+verfügbar, bricht die Kopplung ab.
+
+Mit `ellmos-tray --mile201-origin http://127.0.0.1:8000 --unpair-device` widerrufst
+du das Gerät und entfernst den Tresoreintrag. Am Host kannst du Geräte außerdem
+mit `mile201 devices list` und `mile201 devices revoke` im selben Workspace verwalten.
 
 Windows-Store & MSIX Preflight-Check:
 ```bash
@@ -101,7 +128,7 @@ ellmos-tray --smoke-promptboard
 from ellmos_tray import TrayApp, TrayBranding, check_device_acceptance
 
 # 1. Vordefiniertes Branding wählen
-app = TrayApp(branding=TrayBranding.ocean())
+app = TrayApp(branding=TrayBranding.mile201())
 
 # 2. Geräteabnahme ausführen
 report = check_device_acceptance(branding=app.branding)

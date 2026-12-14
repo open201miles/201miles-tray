@@ -2,9 +2,9 @@
   <img src="assets/banner.svg" alt="ellmos-tray banner" width="100%">
 </p>
 
-# ellmos-tray
+# 201miles-tray (`mile201 Tray`)
 
-[![Version](https://img.shields.io/badge/Version-0.1.2-blue.svg)](pyproject.toml)
+[![Version](https://img.shields.io/badge/Version-0.1.3-blue.svg)](pyproject.toml)
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-79%20passed-brightgreen.svg)](tests/)
@@ -12,16 +12,16 @@
 
 **Language / Sprache:** **English** | [Deutsch](README_de.md) · **LLM / Agent:** [llms.txt](llms.txt) · [SKILL.md](SKILL.md)
 
-**Pluggable System Tray and Desktop Control Client for ELLMOS, BACH, and OCEAN**
+**Pluggable System Tray and Desktop Control Client for mile201 and mile200 (Legacy BACH)**
 
-`ellmos-tray` provides a cross-platform (Windows, macOS, Linux) system tray application and quick-control interface for local AI environments. It extracts the proven, high-utility desktop tray capabilities of BACH OS into a clean, standalone, decoupled module.
+`201miles-tray` (Python package `ellmos-tray`) provides a cross-platform (Windows, macOS, Linux) system tray application and quick-control interface for local AI environments. It extracts the proven, high-utility desktop tray capabilities of mile200 (legacy BACH OS) into a clean, standalone, decoupled module.
 
 ---
 
 ## Key Features
 
 1. **Pluggable Branding & Theming**
-   - Built-in presets for **ELLMOS** (`"E"`), **BACH** (`"B"`), and **Open Ocean** (`"O"`).
+   - Built-in presets for **mile201** (`--brand mile201`, default, `open201miles` logo) and **mile200** (`--brand mile200`, legacy BACH), with backward-compatible `ellmos`, `bach`, and `ocean` preset aliases.
    - Fully customizable application IDs, menu labels, notification titles, and lock files.
    - Dynamic RGBA status icons reflecting operational state (Safe Mode, Full/Write Mode, Active Processing, Disconnected).
 
@@ -61,25 +61,47 @@ Dependencies: `pystray>=0.19.5`, `Pillow>=10.0.0` (see [THIRD_PARTY_LICENSES.md]
 
 ## CLI Usage
 
-Run with default ELLMOS branding:
+Run with default mile201 branding:
 ```bash
 ellmos-tray
 ```
 
-Run with BACH OS branding and settings:
+Run with legacy mile200 (BACH) branding and settings:
 ```bash
-ellmos-tray --brand bach
+ellmos-tray --brand mile200
 ```
 
-Run with Open Ocean branding:
+Run with explicit mile201 preset:
 ```bash
-ellmos-tray --brand ocean
+ellmos-tray --brand mile201
 ```
 
 Device environment acceptance check:
 ```bash
 ellmos-tray --check-device
 ```
+
+### Pair with the local mile201 host
+
+Install the optional `device` extra (`python -m pip install ".[device]"` from the checkout).
+In a local terminal, generate a one-time code for the running host's workspace:
+
+```bash
+mile201 devices pair --workspace /path/to/workspace
+ellmos-tray --mile201-origin http://127.0.0.1:8000 --pair-device
+ellmos-tray --mile201-origin http://127.0.0.1:8000
+```
+
+Enter the code at the hidden prompt. Use the host's actual main port, including
+when it also provides a separate Control port. The tray uses the configured
+numeric loopback origin for its authenticated requests and stores the credential
+in the native Windows Credential Manager, macOS Keychain, or Linux Secret Service.
+If the native vault is unavailable, pairing stops.
+
+To revoke the device and remove its vault entry, run
+`ellmos-tray --mile201-origin http://127.0.0.1:8000 --unpair-device`.
+You can also revoke the device from the host with `mile201 devices list` and
+`mile201 devices revoke` against the same workspace.
 
 Windows Store & MSIX readiness preflight check:
 ```bash
@@ -101,7 +123,7 @@ ellmos-tray --smoke-promptboard
 from ellmos_tray import TrayApp, TrayBranding, check_device_acceptance
 
 # 1. Using predefined brandings
-app = TrayApp(branding=TrayBranding.ocean())
+app = TrayApp(branding=TrayBranding.mile201())
 
 # 2. Run device environment check
 report = check_device_acceptance(branding=app.branding)

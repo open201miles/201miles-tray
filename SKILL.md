@@ -1,6 +1,6 @@
 ---
 name: ellmos-tray
-version: 0.1.2
+version: 0.1.3
 description: >
   Use when launching, scripting, configuring, or validating the pluggable desktop
   system tray client (`ellmos-tray`) for ELLMOS, BACH, or Open Ocean local AI runtimes
