@@ -71,6 +71,7 @@ def test_detect_repo_dir_darwin_uses_user_neutral_home(monkeypatch, tmp_path):
     fake_bach = tmp_path / "services" / "bach"
     fake_bach.mkdir(parents=True)
     monkeypatch.delenv("BACH_REPO_DIR", raising=False)
+    monkeypatch.delenv("ELLMOS_LOCAL_DEV_DIR", raising=False)
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
 

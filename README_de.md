@@ -4,6 +4,14 @@
 
 # 201miles-tray (`mile201 Tray`)
 
+[![Version](https://img.shields.io/badge/Version-0.1.3-blue.svg)](pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
+[![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/Tests-79%20bestanden-brightgreen.svg)](tests/)
+[![Geprüft](https://img.shields.io/badge/Gepr%C3%BCft-2026--11--23-teal.svg)](CHANGELOG.md)
+
+**Sprache / Language:** [English](README.md) | **Deutsch** · **LLM / Agent:** [llms.txt](llms.txt) · [SKILL.md](SKILL.md)
+
 **Pluggbarer System-Tray und Desktop-Steuerungs-Client für mile201 und mile200 (Legacy BACH)**
 
 `201miles-tray` (Python-Paket `ellmos-tray`) bietet eine plattformübergreifende (Windows, macOS, Linux) System-Tray-Anwendung und Schnellsteuerungs-Schnittstelle für lokale KI-Umgebungen. Es überführt die bewährten Desktop-Tray-Funktionen aus mile200 (Legacy BACH OS) in ein sauberes, eigenständiges und entkoppeltes Modul.
@@ -46,6 +54,10 @@
 ```bash
 pip install -e .
 ```
+
+### Kopierbarer LLM-Installationsauftrag
+
+> Lege eine isolierte virtuelle Umgebung an und installiere diesen Checkout hinein: `python -m venv .venv`, aktivieren (`.venv/Scripts/activate` unter Windows, sonst `source .venv/bin/activate`), dann `python -m pip install -e ".[dev]"`. Prüfe mit `ellmos-tray --help` und `python -m pytest -q`. Nicht in den System-Interpreter installieren, keine Zugangsdaten im Checkout ablegen.
 
 Abhängigkeiten: `pystray>=0.19.5`, `Pillow>=10.0.0` (siehe [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) für Level-1-SBOM und LGPLv3-Laufzeitimport-Hinweise).
 
@@ -142,11 +154,14 @@ python tools/store_readiness.py
 
 ---
 
-## Lizenz
+## Lizenz & Richtlinien
 
 MIT License. Copyright (c) 2026 Lukas Geiger.
 
-Drittanbieter-Lizenzen und Level-1-SBOM sind in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) dokumentiert.
+- **Drittanbieter-Lizenzen & SBOM:** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+- **Mitwirken:** [CONTRIBUTING.md](CONTRIBUTING.md) · **Verhaltenskodex:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Sicherheit & Datenschutz:** [SECURITY.md](SECURITY.md) · [PRIVACY_POLICY.md](PRIVACY_POLICY.md)
+- **Agenten- / LLM-Einstiege:** [SKILL.md](SKILL.md) · [llms.txt](llms.txt)
 
 ---
 

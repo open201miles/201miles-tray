@@ -31,6 +31,7 @@ DEFAULT_PROMPTS = {
 
 ENV_LIBRARY_KEYS = ("ELLMOS_PROMPTBOARD_LIBRARY", "BACH_PROMPTBOARD_LIBRARY")
 ENV_APP_KEYS = ("ELLMOS_PROMPTBOARD_APP", "BACH_PROMPTBOARD_APP")
+ENV_PROJECT_DIR_KEYS = ("PROMPTBOARD_DIR", "BACH_PROMPTBOARD_DIR")
 
 
 class PromptManager:
@@ -85,18 +86,13 @@ class PromptManager:
             return {}
 
     def _promptboard_project_dir(self) -> Path | None:
-        user_profile = os.environ.get("USERPROFILE")
-        if not user_profile:
-            return None
-        project_dir = (
-            Path(user_profile)
-            / "OneDrive"
-            / ".TOPICS"
-            / ".SOFTWARE"
-            / "LLM"
-            / "REL-PUB_PromptBoard"
-        )
-        return project_dir if project_dir.exists() else None
+        for env_k in ENV_PROJECT_DIR_KEYS:
+            env_val = os.environ.get(env_k)
+            if env_val:
+                project_dir = Path(env_val).expanduser()
+                if project_dir.exists():
+                    return project_dir
+        return None
 
     def get_library_candidates(self) -> list[Path]:
         candidates: list[Path] = []
