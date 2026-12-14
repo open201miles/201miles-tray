@@ -55,6 +55,10 @@
 pip install -e .
 ```
 
+### Kopierbarer LLM-Installationsauftrag
+
+> Lege eine isolierte virtuelle Umgebung an und installiere diesen Checkout hinein: `python -m venv .venv`, aktivieren (`.venv/Scripts/activate` unter Windows, sonst `source .venv/bin/activate`), dann `python -m pip install -e ".[dev]"`. Prüfe mit `ellmos-tray --help` und `python -m pytest -q`. Nicht in den System-Interpreter installieren, keine Zugangsdaten im Checkout ablegen.
+
 Abhängigkeiten: `pystray>=0.19.5`, `Pillow>=10.0.0` (siehe [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) für Level-1-SBOM und LGPLv3-Laufzeitimport-Hinweise).
 
 ---

@@ -55,6 +55,10 @@
 pip install -e .
 ```
 
+### Copyable LLM install prompt
+
+> Create an isolated virtual environment and install this checkout into it: `python -m venv .venv`, activate it (`.venv/Scripts/activate` on Windows, `source .venv/bin/activate` elsewhere), then `python -m pip install -e ".[dev]"`. Verify with `ellmos-tray --help` and `python -m pytest -q`. Do not install into the system interpreter and do not store credentials in the checkout.
+
 Dependencies: `pystray>=0.19.5`, `Pillow>=10.0.0` (see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for Level-1 SBOM and LGPLv3 runtime import notes).
 
 ---

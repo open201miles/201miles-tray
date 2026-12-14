@@ -18,6 +18,10 @@
 - **Python API (`ellmos_tray`):** `TrayApp`, `TrayBranding`, `ControlApiClient`, `BackendProcessManager`, `PromptManager`, `PassiveTaskDelegate`, `LegacyBachIdleRunner`, `check_device_acceptance`, `acquire_single_instance_lock`, `release_single_instance_lock`.
 - **Product Skill:** [SKILL.md](SKILL.md)
 
+## Install (isolated)
+
+`python -m venv .venv`, activate it, then `python -m pip install -e ".[dev]"`; verify with `ellmos-tray --help`. Never install into the system interpreter.
+
 ## Security & Claim Boundaries
 
 - **Authenticated Control API (`#510`):** Bearer token attached strictly to `base_url`; `CR`/`LF`/`NUL` header rejection (`CWE-113`); `4 MiB` response cap (`CWE-400`); HTTP redirects blocked via `_NoControlRedirect` with same-origin enforcement; `http`/`https`-only browser launch guard (`is_safe_http_url`).

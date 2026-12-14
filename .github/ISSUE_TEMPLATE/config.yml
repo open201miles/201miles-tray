@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security Vulnerability (Private Advisory)
-    url: https://github.com/ellmos-ai/ellmos-tray/security/advisories/new
-    about: Please report security issues privately rather than opening a public issue.
+    url: https://github.com/open201miles/201miles-tray/security/advisories/new
+    about: Report security issues privately. If this page returns 404 (private reporting not yet enabled), open a bug-report issue titled "Security contact request" without technical details; see SECURITY.md.
   - name: Documentation & LLM Entrypoint
-    url: https://github.com/ellmos-ai/ellmos-tray/blob/master/llms.txt
+    url: https://github.com/open201miles/201miles-tray/blob/master/llms.txt
     about: Quick overview of CLI commands, Python API, and architecture.

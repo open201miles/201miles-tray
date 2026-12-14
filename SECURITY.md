@@ -29,8 +29,9 @@
 
 Please **do not** report unpatched security vulnerabilities through public GitHub issues, pull requests, or discussions.
 
-Report vulnerabilities privately via **GitHub Private Vulnerability Reporting**:
-- **Advisory Portal:** <https://github.com/open201miles/201miles-tray/security/advisories/new>
+Report vulnerabilities privately:
+1. **GitHub Private Vulnerability Reporting (preferred):** <https://github.com/open201miles/201miles-tray/security/advisories/new>. As of 2026-12-14 this feature is **not yet enabled** on this repository; if the page returns `404`, use the fallback below.
+2. **Fallback (minimal contact request):** open an issue with the title `Security contact request` ([bug report template](https://github.com/open201miles/201miles-tray/issues/new?template=bug_report.md&title=Security+contact+request)) that contains **no technical details** (no affected component, no reproduction steps, no exploit). The maintainer replies there and agrees a private channel with you. Do not post details before that.
 
 Include affected version, platform, minimal reproduction steps, and impact assessment. Never include live production tokens or personal credentials in reports.
 
@@ -68,8 +69,9 @@ Our binding response and remediation targets (`INV-SLA-09` & `INV-SLA-10`):
 
 Bitte melden Sie ungepatchte Sicherheitslücken **niemals** über öffentliche GitHub-Issues, Pull-Requests oder Diskussionen.
 
-Nutzen Sie ausschließlich die vertrauliche Meldung über **GitHub Private Vulnerability Reporting**:
-- **Sicherheitsmeldung einreichen:** <https://github.com/open201miles/201miles-tray/security/advisories/new>
+Melden Sie vertraulich:
+1. **GitHub Private Vulnerability Reporting (bevorzugt):** <https://github.com/open201miles/201miles-tray/security/advisories/new>. Stand 2026-12-14 ist diese Funktion in diesem Repository **noch nicht aktiviert**; liefert die Seite `404`, nutzen Sie den Ausweg unten.
+2. **Ausweg (minimale Kontaktanfrage):** Eröffnen Sie ein Issue mit dem Titel `Security contact request` ([Bug-Report-Vorlage](https://github.com/open201miles/201miles-tray/issues/new?template=bug_report.md&title=Security+contact+request)) **ohne technische Details** (keine betroffene Komponente, keine Reproduktionsschritte, kein Exploit). Die Maintainer antworten dort und vereinbaren mit Ihnen einen privaten Kanal. Bis dahin keine Details posten.
 
 Verbindliche Reaktions- und Behebungsziele (`INV-SLA-09` & `INV-SLA-10`):
 - **Eingangsbestätigung:** innerhalb von **48 Stunden**

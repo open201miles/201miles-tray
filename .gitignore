@@ -113,3 +113,6 @@ tokens.json
 *secret*.json
 *token*.json
 *recovery*code*.txt
+
+# Internal steering file (not tracked in the public repository)
+TODO.md

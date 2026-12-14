@@ -11,7 +11,6 @@ include SKILL.md
 include llms.txt
 include llm.txt
 include STORE_LISTING.md
-include TODO.md
 include ellmos-module.json
 include ellmos-module.v2.json
 include store_package.json

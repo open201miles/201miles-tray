@@ -85,7 +85,6 @@ def test_release_hygiene_docs_and_gitignore() -> None:
         "llm.txt",
         "MANIFEST.in",
         "CHANGELOG.md",
-        "TODO.md",
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/bug_report.md",
         ".github/ISSUE_TEMPLATE/feature_request.md",
@@ -103,10 +102,6 @@ def test_release_hygiene_docs_and_gitignore() -> None:
     assert "ellmos-tray --store-preflight" in skill_text
     llms_text = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
     assert "ellmos-tray" in llms_text and "SKILL.md" in llms_text
-
-    todo_text = (REPO_ROOT / "TODO.md").read_text(encoding="utf-8")
-    assert "## STATUS" in todo_text
-    assert "| Category | Status | Notes |" in todo_text
 
     gitignore_text = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
     for entry in (
