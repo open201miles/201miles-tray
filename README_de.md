@@ -7,8 +7,6 @@
 [![Version](https://img.shields.io/badge/Version-0.1.3-blue.svg)](pyproject.toml)
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-79%20bestanden-brightgreen.svg)](tests/)
-[![Geprüft](https://img.shields.io/badge/Gepr%C3%BCft-2026--11--23-teal.svg)](CHANGELOG.md)
 
 **Sprache / Language:** [English](README.md) | **Deutsch** · **LLM / Agent:** [llms.txt](llms.txt) · [SKILL.md](SKILL.md)
 
@@ -168,4 +166,4 @@ MIT License. Copyright (c) 2026 Lukas Geiger.
 ## Sicherheits- & Preflight-Grenzen (`#510` / `#511`)
 
 - **Authentifizierte Control-API-, Header- & Redirect-Grenze (`#510`):** Authentifizierte Aufrufe der Control API senden Bearer-Token strikt nur an `base_url`, weisen `CR`/`LF`/`NUL`-Steuerzeichen in Headern fail-closed ab (`CWE-113`), begrenzen HTTP-Antworten auf `4 MiB` (`CWE-400`), deaktivieren HTTP-Weiterleitungen (`_NoControlRedirect`) und lehnen Ursprungswechsel ab. Browser-Direktzugriffe prüfen vor `webbrowser.open` auf ein explizites `http`-/`https`-Schema (`is_safe_http_url`).
-- **Datenschutz-, Store-Preflight- & LGPLv3-Grenze (`#511`):** Standardverbindungen nutzen ausschließlich lokales Loopback (`127.0.0.1`); entfernte Hosts werden nur bei expliziter Angabe von `--host` bzw. `--gui-url` kontaktiert. `tools/store_readiness.py` (`--store-preflight`) meldet `claim_boundary: "source_and_metadata_preflight_only"` und weist externe Freigabeschritte (`msix_package_build`, `authenticode_certificate_signing`, `wack_binary_certification_run`, `partner_center_submission`) transparent aus. Details und verbindliche SLAs (`48h` Bestätigung / `5` Werktage Triage / `30` Kalendertage Behebung) stehen in [SECURITY.md](SECURITY.md) und [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+- **Datenschutz-, Store-Preflight- & LGPLv3-Grenze (`#511`):** Standardverbindungen nutzen ausschließlich lokales Loopback (`127.0.0.1`); entfernte Hosts werden nur bei expliziter Angabe von `--host` bzw. `--gui-url` kontaktiert. `tools/store_readiness.py` (`--store-preflight`) meldet `claim_boundary: "source_and_metadata_preflight_only"` und weist externe Freigabeschritte (`msix_package_build`, `authenticode_certificate_signing`, `wack_binary_certification_run`, `partner_center_submission`) transparent aus. Details und angestrebte SLAs (`48h` Bestätigung / `5` Werktage Triage / `30` Kalendertage Behebung) stehen in [SECURITY.md](SECURITY.md) und [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

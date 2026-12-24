@@ -55,4 +55,4 @@ Development dependencies are used exclusively for testing and static analysis an
 | `INV-E08-03` (Copyleft Boundary) | `PASS` | `0` AGPL/GPL strong-copyleft dependencies; `pystray` (`LGPL-3.0-or-later`) isolated as unmodified dynamic runtime import with explicit MSIX freeze notice. |
 | `INV-PRIV-04` (Zero Telemetry & Loopback) | `PASS` | `127.0.0.1` default, `_NoControlRedirect` bearer protection (`#510`), HTTP(S)-only browser guard, `0` hardcoded personal paths. |
 | `INV-SLA-09` (Acknowledgement & Triage SLA) | `PASS` | **48 hours** acknowledgement (`48 Stunden` Bestätigung) and **5 business days** initial triage (`5 Werktage` Ersteinschätzung) in `SECURITY.md`. |
-| `INV-SLA-10` (Remediation SLA) | `PASS` | Binding **30 calendar days** remediation SLA (`30 Kalendertage` Behebungszusage) for confirmed vulnerabilities in `SECURITY.md`. |
+| `INV-SLA-10` (Remediation SLA) | `PASS` | Targeted **30 calendar days** remediation SLA (`30 Kalendertage` Behebungsfrist) for confirmed vulnerabilities in `SECURITY.md`. |
