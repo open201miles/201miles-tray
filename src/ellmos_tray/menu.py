@@ -7,6 +7,7 @@ from __future__ import annotations
 import webbrowser
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 from ellmos_tray.navigation import gui_destinations, is_safe_http_url
 from ellmos_tray.runner import LegacyBachIdleRunner
@@ -426,6 +427,13 @@ class MenuBuilder:
     def _append_dynamic_workers(self, items: list[Any]) -> None:
         import pystray
 
+        if not self.app.workers_supported:
+            items.append(pystray.MenuItem(
+                "🛠 Agenten verwalten…",
+                lambda *_: self._open_browser_url(f"{self.app.client.gui_url}/agenten/running"),
+            ))
+            return
+
         workers_subitems: list[Any] = []
         for w in self.app.dynamic_workers:
             wid = w.get("id", "worker")
@@ -586,7 +594,13 @@ class MenuBuilder:
         import pystray
 
         svc_items: list[Any] = []
+        client = self.app.client
+        addresses = {"gui": client.gui_url, "control": client.base_url, "ollama": client.ollama_url}
         for key, label in self.app.branding.service_labels.items():
+            if key == "control" and client.base_url == client.gui_url:
+                continue  # mile201 serves both at one address
+            if key in addresses:
+                label = f"{label} ({urlsplit(addresses[key]).netloc})"
             status_icon = "✅" if self.app.services.get(key) else "❌"
             svc_items.append(pystray.MenuItem(f"{status_icon} {label}", None, enabled=False))
         items.append(pystray.MenuItem("Services", pystray.Menu(*svc_items)))

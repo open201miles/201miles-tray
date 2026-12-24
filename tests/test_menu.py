@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from ellmos_tray.app import TrayApp
 from ellmos_tray.branding import TrayBranding
+from ellmos_tray.client import ControlApiClient
 from ellmos_tray.menu import MenuBuilder
 
 
@@ -94,3 +95,21 @@ def test_open_browser_url_blocks_non_http_schemes():
 
         assert MenuBuilder._open_browser_url("https://t.me/bach_assistant_bot") is True
         mock_open.assert_called_once_with("https://t.me/bach_assistant_bot")
+
+
+def test_mile201_menu_has_no_worker_list_and_shows_its_own_address(mock_pystray):
+    app = TrayApp(branding=TrayBranding.mile201(), client=ControlApiClient(device_origin="http://127.0.0.1:9"))
+    app.client.get_slots = lambda: {"ok": True, "slots": {}}
+    app.client.api_request = lambda *a, **k: {}
+    app.client.check_url = lambda url: False
+    app.refresh()
+    app.state["connected"] = True
+    menu = MenuBuilder(app).build_menu()
+
+    texts = [item.text for item in menu.items if hasattr(item, "text")]
+    assert not any("Hintergrundagenten" in t for t in texts)
+    assert any("Agenten verwalten" in t for t in texts)
+    services = next(item.action for item in menu.items if getattr(item, "text", "") == "Services")
+    service_texts = [item.text for item in services.items]
+    assert any("Oberfläche (127.0.0.1:9)" in t for t in service_texts)
+    assert not any("8000" in t or "8081" in t or "Schnittstelle" in t for t in service_texts)
