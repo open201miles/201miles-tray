@@ -80,6 +80,7 @@ class TrayApp:
         self.models: list[str] = []
         self.slots: dict[str, Any] = {}
         self.dynamic_workers: list[dict[str, Any]] = []
+        self.workers_supported = True  # mile201 has schedules instead of background workers
         self.services: dict[str, bool] = {"gui": False, "control": False, "ollama": False}
         self.permissions: dict[str, bool] = {
             "system_tools": True,
@@ -192,6 +193,7 @@ class TrayApp:
         slots_resp = self.client.get_slots()
         if slots_resp and slots_resp.get("ok"):
             self.slots = slots_resp.get("slots", {})
+            self.workers_supported = "dynamic_workers" in slots_resp
             self.dynamic_workers = slots_resp.get("dynamic_workers", [])
             if "fackel_preference" in slots_resp:
                 self.state["fackel_preference"] = slots_resp["fackel_preference"]
@@ -239,7 +241,7 @@ class TrayApp:
             pass
 
     def menu_signature(self) -> tuple[Any, ...]:
-        worker_sig = tuple(
+        worker_sig = (self.workers_supported, *(
             (
                 w.get("id"),
                 w.get("status"),
@@ -257,7 +259,7 @@ class TrayApp:
                 ),
             )
             for w in self.dynamic_workers
-        )
+        ))
         slot_sig = tuple(
             (
                 k,

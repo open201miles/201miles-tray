@@ -35,9 +35,9 @@ class TrayBranding:
 
     # Service display names
     service_labels: dict[str, str] = field(default_factory=lambda: {
-        "gui": "GUI Dashboard (:8000)",
-        "control": "Control API (:8081)",
-        "ollama": "Ollama (:11434)",
+        "gui": "Oberfläche",
+        "control": "Schnittstelle",
+        "ollama": "Ollama",
     })
 
     # Navigation link labels

@@ -13,6 +13,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 if TYPE_CHECKING:
     from ellmos_tray.branding import TrayBranding
@@ -130,9 +131,10 @@ def check_device_acceptance(
 
     # ── 4. Service Endpoints (Control API, GUI, Ollama) ──
     services_info: dict[str, Any] = {}
+    gui = urlsplit(client.gui_url if client else "")
     service_endpoints = [
         ("control_api", host, port),
-        ("gui", host, 8000),
+        ("gui", gui.hostname or host, gui.port or 8000),
         ("ollama", host, 11434),
     ]
     for s_name, s_host, s_port in service_endpoints:

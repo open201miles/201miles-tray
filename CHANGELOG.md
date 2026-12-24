@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- With mile201, the menu shows one entry that opens the agents page instead of an empty list of background agents.
+- The service list and the device check use the addresses the tray is connected to instead of the fixed ports 8000 and 8081.
 - Publish macOS tray icon and menu updates on the Cocoa main thread.
 - Route the mile201 PowerShell launcher through the modular tray and retain its separate Control API and GUI endpoints.
 
