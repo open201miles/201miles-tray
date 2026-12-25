@@ -134,7 +134,7 @@ def check_device_acceptance(
     gui = urlsplit(client.gui_url if client else "")
     service_endpoints = [
         ("control_api", host, port),
-        ("gui", gui.hostname or host, gui.port or 8000),
+        ("gui", gui.hostname or host, gui.port or {"https": 443, "http": 80}.get(gui.scheme, 8000)),
         ("ollama", host, 11434),
     ]
     for s_name, s_host, s_port in service_endpoints:
