@@ -4,6 +4,8 @@ Unit tests for Device Acceptance preflight check and sleep detection.
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from ellmos_tray.branding import TrayBranding
 from ellmos_tray.device import (
     DeviceAcceptanceReport,
@@ -60,3 +62,15 @@ def test_device_acceptance_handles_storage_failure(tmp_path):
     assert report.passed is False
     assert report.checks["storage"]["status"] == "FAIL"
     assert len(report.errors) > 0
+
+
+@pytest.mark.parametrize(("url", "port"), [
+    ("https://mile.example", 443), ("http://mile.example", 80), ("https://mile.example:8443", 8443), ("", 8000),
+])
+def test_gui_check_uses_the_port_of_the_address(tmp_path, url, port):
+    branding = TrayBranding.ellmos()
+    branding.lock_file = tmp_path / "test.lock"
+    client = MagicMock(gui_url=url)
+    with patch("socket.create_connection"):
+        report = check_device_acceptance(branding=branding, client=client, host="127.0.0.1", port=8081)
+    assert report.checks["services"]["endpoints"]["gui"]["port"] == port
