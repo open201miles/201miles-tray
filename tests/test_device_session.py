@@ -194,6 +194,30 @@ def test_pairing_code_and_bearer_are_not_redirected(local_hosts):
     assert all(event[0] == port for event in events)
 
 
+@pytest.mark.parametrize("extra", [["--start-backend", "unused"], ["--idle-worker", "legacy"]])
+def test_device_mode_never_launches_another_backend_or_local_worker(monkeypatch, extra):
+    monkeypatch.setattr(sys, "argv", ["tray", "--mile201-origin", "http://127.0.0.1:49112", *extra])
+    monkeypatch.setattr(cli, "open_device_store", lambda: pytest.fail("unexpected device access"))
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 2
+
+
+def test_compatibility_brand_does_not_create_a_second_device_tray(monkeypatch):
+    origin = "http://127.0.0.1:49112"
+    store = FixtureStore()
+    store.set_password(SERVICE, origin, TOKEN)
+    monkeypatch.setattr(cli, "open_device_store", lambda: store)
+    monkeypatch.setattr(sys, "argv", ["tray", "--mile201-origin", origin, "--brand", "ocean"])
+    paths = []
+    monkeypatch.setattr(cli, "acquire_single_instance_lock", paths.append)
+    monkeypatch.setattr(cli.TrayApp, "run", lambda _: pytest.fail("unexpected second icon"))
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 3
+    assert paths == [cli.TrayBranding.mile201().get_lock_file()]
+
+
 def test_native_mode_refuses_legacy_header():
     with pytest.raises(ValueError, match="Geräteformat"):
         ControlApiClient(device_origin="http://127.0.0.1:8000", auth_header="Bearer legacy-fixture")

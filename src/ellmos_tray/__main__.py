@@ -134,6 +134,8 @@ def main() -> None:
         parser.error("--device-window benötigt einen regulären Windows-Start mit --mile201-origin")
     if args.mile201_origin is not None and args.gui_url is not None:
         parser.error("--mile201-origin legt auch die GUI-Adresse fest")
+    if args.mile201_origin is not None and (args.start_backend is not None or args.idle_worker == "legacy"):
+        parser.error("--mile201-origin verbindet nur mit einem vorhandenen Dienst. Backend und lokale Worker bleiben aus.")
 
     # Preflight tool check if requested
     if args.store_preflight:
@@ -219,7 +221,8 @@ def main() -> None:
     if args.start_backend:
         tray.backend_manager.spawn_backend(args.start_backend)
 
-    lock_file = branding.get_lock_file()
+    # A compatibility brand must not open another icon for the same device client.
+    lock_file = (TrayBranding.mile201() if args.mile201_origin is not None else branding).get_lock_file()
     lock = acquire_single_instance_lock(lock_file)
     if lock is None:
         print(

@@ -95,6 +95,10 @@ ellmos-tray --mile201-origin http://127.0.0.1:8000 --pair-device
 ellmos-tray --mile201-origin http://127.0.0.1:8000
 ```
 
+Use the same loopback address in the desktop connection window. The tray opens Chat, Agents and Roles
+on this instance. Closing the tray leaves the service running. Device mode shares one icon lock across
+brands and rejects `--start-backend` and `--idle-worker legacy`. Start and stop the service with its installer.
+
 Enter the code at the hidden prompt. Use the host's actual main port, including
 when it also provides a separate Control port. The tray uses the configured
 numeric loopback origin for its authenticated requests and stores the credential
