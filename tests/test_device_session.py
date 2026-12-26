@@ -204,12 +204,13 @@ def test_device_mode_never_launches_another_backend_or_local_worker(monkeypatch,
     assert error.value.code == 2
 
 
-def test_compatibility_brand_does_not_create_a_second_device_tray(monkeypatch):
+@pytest.mark.parametrize("brand", ["mile201", "mile200", "ocean", "bach", "ellmos"])
+def test_compatibility_brand_does_not_create_a_second_device_tray(monkeypatch, brand):
     origin = "http://127.0.0.1:49112"
     store = FixtureStore()
     store.set_password(SERVICE, origin, TOKEN)
     monkeypatch.setattr(cli, "open_device_store", lambda: store)
-    monkeypatch.setattr(sys, "argv", ["tray", "--mile201-origin", origin, "--brand", "ocean"])
+    monkeypatch.setattr(sys, "argv", ["tray", "--mile201-origin", origin, "--brand", brand])
     paths = []
     monkeypatch.setattr(cli, "acquire_single_instance_lock", paths.append)
     monkeypatch.setattr(cli.TrayApp, "run", lambda _: pytest.fail("unexpected second icon"))

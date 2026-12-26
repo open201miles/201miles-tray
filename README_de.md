@@ -101,6 +101,14 @@ Auswahl allein lässt sich nicht ableiten, ob das Modell geladen ist.
 Mit **Modellliste beim Host abrufen** forderst du die Liste ausdrücklich an. Dabei kann der Host einen Modellanbieter kontaktieren.
 Das bisherige BACH-Tray ohne `--mile201-origin` prüft weiterhin seinen konfigurierten Ollama-Dienst.
 
+Im Gerätemodus prüft die Geräteabnahme die gekoppelte Loopback-Adresse mit der passenden
+Adressfamilie (zum Beispiel `http://127.0.0.1:8000` oder `http://[::1]:8000`) und bei allen
+Marken das Verzeichnis von `~/.mile201/tray.lock`. Über **Agenten verwalten…** öffnest du die
+Agentenverwaltung des gekoppelten Hosts. Fehlende oder veraltete Slot-Daten schalten die
+früheren Worker-Aktionen nicht frei. Talk zeigt nur das von `/api/talk/config` gemeldete
+Modell. Bei leerem oder fehlendem Wert erscheint **kein Modell angegeben**, auch nach einer
+früheren Auswahl.
+
 ### Mit dem lokalen mile201-Host koppeln
 
 Installiere das benötigte Extra `device` (`python -m pip install ".[device]"` aus dem Quellordner).

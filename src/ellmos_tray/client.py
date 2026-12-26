@@ -255,12 +255,18 @@ class ControlApiClient:
         return self.api_request("POST", "/api/slots", {"slot_id": slot_id, "updates": updates})
 
     def run_worker(self, worker_id: str) -> dict[str, Any] | None:
+        if self.device_origin:
+            return None
         return self.api_request("POST", "/api/workers/run", {"id": worker_id})
 
     def toggle_worker(self, worker_id: str, new_status: str) -> dict[str, Any] | None:
+        if self.device_origin:
+            return None
         return self.api_request("POST", "/api/workers/toggle", {"id": worker_id, "status": new_status})
 
     def delete_worker(self, worker_id: str) -> dict[str, Any] | None:
+        if self.device_origin:
+            return None
         return self.api_request("POST", "/api/workers/delete", {"id": worker_id})
 
     def send_chat(

@@ -75,6 +75,7 @@ def test_v2_module_manifest_consistency() -> None:
         guide = (REPO_ROOT / manifest["docs"][key]).read_text(encoding="utf-8")
         assert heading in guide
         assert all(term in guide for term in ("keyring>=25,<26", "Tcl/Tk", "PyObjC", "SecretStorage", "/api/status"))
+        assert all(term in guide for term in ("[::1]", "~/.mile201/tray.lock", "/api/talk/config", "Agenten verwalten"))
 
 
 def test_release_hygiene_docs_and_gitignore() -> None:

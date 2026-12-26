@@ -4,7 +4,7 @@
   "version": "0.1.3",
   "kind": "desktop",
   "license": "MIT",
-  "description": "Pluggable, modular system tray and quick control client for mile201 and mile200 (legacy BACH) desktop environments.",
+  "description": "Desktop tray for paired mile201 hosts over IPv4 or IPv6 loopback, with separate legacy BACH controls.",
   "bundles": ["desktop", "tools"],
   "boundaries": {
     "net": "optional",

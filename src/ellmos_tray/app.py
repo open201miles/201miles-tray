@@ -53,6 +53,7 @@ class TrayApp:
     ):
         self.branding = branding or TrayBranding.mile201()
         self.client = client or ControlApiClient(host=host, port=port)
+        self.device_mode = isinstance(getattr(self.client, "device_origin", None), str)
         self.host_backend = host_manages_backend(self.branding, self.client)
         self.runner = runner or PassiveTaskDelegate()
         self.poll_interval = poll_interval
@@ -81,7 +82,7 @@ class TrayApp:
         self.models: list[str] = []
         self.slots: dict[str, Any] = {}
         self.dynamic_workers: list[dict[str, Any]] = []
-        self.workers_supported = True  # mile201 has schedules instead of background workers
+        self.workers_supported = not self.device_mode
         self.services: dict[str, bool] = {"gui": False, "control": False, "ollama": False}
         self.permissions: dict[str, bool] = {
             "system_tools": True,
@@ -97,8 +98,8 @@ class TrayApp:
         self.talk_config: dict[str, Any] = {
             "persona": "buddha",
             "operating_mode": "ptt",
-            "primary_model": "qwen3.8:27b-mlx",
-            "fast_relay_model": "smollm2:360m",
+            "primary_model": "" if self.device_mode else "qwen3.8:27b-mlx",
+            "fast_relay_model": "" if self.device_mode else "smollm2:360m",
             "summon_policy": "knock",
         }
 
@@ -209,10 +210,14 @@ class TrayApp:
                 self.models = ms["models"]
 
         slots_resp = self.client.get_slots()
-        if slots_resp and slots_resp.get("ok"):
+        if self.device_mode:
+            self.workers_supported = False
+            self.dynamic_workers = []
+        if isinstance(slots_resp, dict) and slots_resp.get("ok"):
             self.slots = slots_resp.get("slots", {})
-            self.workers_supported = "dynamic_workers" in slots_resp
-            self.dynamic_workers = slots_resp.get("dynamic_workers", [])
+            if not self.device_mode:
+                self.workers_supported = "dynamic_workers" in slots_resp
+                self.dynamic_workers = slots_resp.get("dynamic_workers", [])
             if "fackel_preference" in slots_resp:
                 self.state["fackel_preference"] = slots_resp["fackel_preference"]
 
@@ -231,14 +236,16 @@ class TrayApp:
             for k, v in perms_resp["permissions"].items():
                 if k in self.permissions:
                     self.permissions[k] = bool(v)
-        if hasattr(self.client, "get_talk_config"):
-            talk_resp = self.client.get_talk_config()
-            if isinstance(talk_resp, dict) and talk_resp.get("ok"):
-                cfg = talk_resp.get("config", talk_resp)
-                if isinstance(cfg, dict):
-                    for k in ("persona", "operating_mode", "primary_model", "fast_relay_model", "summon_policy"):
-                        if k in cfg and cfg[k]:
-                            self.talk_config[k] = cfg[k]
+        talk_resp = self.client.get_talk_config() if hasattr(self.client, "get_talk_config") else None
+        cfg = talk_resp.get("config", talk_resp) if isinstance(talk_resp, dict) and talk_resp.get("ok") else {}
+        if not isinstance(cfg, dict):
+            cfg = {}
+        for key in ("persona", "operating_mode", "primary_model", "fast_relay_model", "summon_policy"):
+            value = cfg.get(key)
+            if self.device_mode and key in ("primary_model", "fast_relay_model"):
+                self.talk_config[key] = value.strip() if isinstance(value, str) else ""
+            elif value:
+                self.talk_config[key] = value
 
     def request_host_models(self) -> None:
         """Fetch provider choices only in response to a menu action."""

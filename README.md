@@ -103,6 +103,13 @@ Choose **Modellliste beim Host abrufen** to request the model list. This can cau
 The legacy BACH tray without
 `--mile201-origin` still checks its configured Ollama service.
 
+In device mode the acceptance check uses the paired address family (for example
+`http://127.0.0.1:8000` or `http://[::1]:8000`) for loopback and checks the directory of
+`~/.mile201/tray.lock` for every brand. Use **Agenten verwalten…** to manage agents on
+the paired host. Missing or stale slot data cannot enable legacy worker controls.
+Talk displays only the model reported by `/api/talk/config`. An empty or missing value
+shows **kein Modell angegeben**, even after an earlier selection.
+
 ### Pair with the local mile201 host
 
 Install the required `device` extra (`python -m pip install ".[device]"` from the checkout).

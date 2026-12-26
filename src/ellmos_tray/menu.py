@@ -359,7 +359,7 @@ class MenuBuilder:
         talk_cfg = getattr(self.app, "talk_config", {})
         talk_mode = talk_cfg.get("operating_mode", "ptt")
         talk_persona = talk_cfg.get("persona", "buddha")
-        talk_model = talk_cfg.get("primary_model") or chat_model
+        talk_model = talk_cfg.get("primary_model") or ("kein Modell angegeben" if self.app.device_mode else chat_model)
         talk_summon = talk_cfg.get("summon_policy", "knock")
         talk_mode_labels = {
             "ptt": "Funkgerät · PTT",
@@ -436,7 +436,7 @@ class MenuBuilder:
     def _append_dynamic_workers(self, items: list[Any]) -> None:
         import pystray
 
-        if not self.app.workers_supported:
+        if self.app.device_mode or not self.app.workers_supported:
             items.append(pystray.MenuItem(
                 "🛠 Agenten verwalten…",
                 lambda *_: self._open_browser_url(f"{self.app.client.gui_url}/agenten/running"),
@@ -759,6 +759,8 @@ class MenuBuilder:
 
     def _run_worker_action(self, worker_id: str) -> Callable[..., None]:
         def action(*_):
+            if self.app.device_mode or not self.app.workers_supported:
+                return
             res = self.app.client.run_worker(worker_id)
             if res is None or res.get("error"):
                 self.app.notify(f"Worker {worker_id} Start fehlgeschlagen", self.app.branding.notification_title)
@@ -770,6 +772,8 @@ class MenuBuilder:
 
     def _toggle_worker_action(self, worker_id: str, current_status: str) -> Callable[..., None]:
         def action(*_):
+            if self.app.device_mode or not self.app.workers_supported:
+                return
             new_status = "idle" if current_status == "paused" else "paused"
             self.app.client.toggle_worker(worker_id, new_status)
             self.app.refresh()
@@ -778,6 +782,8 @@ class MenuBuilder:
 
     def _delete_worker_action(self, worker_id: str) -> Callable[..., None]:
         def action(*_):
+            if self.app.device_mode or not self.app.workers_supported:
+                return
             self.app.client.delete_worker(worker_id)
             self.app.notify(f"Worker {worker_id} gelöscht", self.app.branding.notification_title)
             self.app.refresh()

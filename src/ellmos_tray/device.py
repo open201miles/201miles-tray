@@ -70,19 +70,20 @@ def check_device_acceptance(
     errors: list[str] = []
     warnings: list[str] = []
 
-    if client and isinstance(getattr(client, "device_origin", None), str):
+    device = isinstance(getattr(client, "device_origin", None), str)
+    if device and client is not None:
         host, port = client.host, client.port
 
     # ── 1. Loopback Networking Stack ──
     # Tests that local loopback is enabled and socket binding is permitted.
     # Essential for Desktop Bridge and Microsoft Store loopback exemption requirements.
     try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        sock.bind((host, 0))
-        bound_port = sock.getsockname()[1]
-        sock.listen(1)
-        sock.close()
+        family = socket.AF_INET6 if ":" in host else socket.AF_INET
+        with socket.socket(family, socket.SOCK_STREAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind((host, 0))
+            bound_port = sock.getsockname()[1]
+            sock.listen(1)
         checks["loopback"] = {
             "status": "PASS",
             "host": host,
@@ -98,7 +99,7 @@ def check_device_acceptance(
     try:
         from ellmos_tray.branding import TrayBranding as DefaultBranding
         target_branding = branding or DefaultBranding.mile201()
-        lock_path = target_branding.get_lock_file()
+        lock_path = target_branding.get_lock_file(device=device)
         lock_dir = lock_path.parent
         lock_dir.mkdir(parents=True, exist_ok=True)
 

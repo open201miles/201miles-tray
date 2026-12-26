@@ -222,7 +222,7 @@ def main() -> None:
         tray.backend_manager.spawn_backend(args.start_backend)
 
     # A compatibility brand must not open another icon for the same device client.
-    lock_file = (TrayBranding.mile201() if args.mile201_origin is not None else branding).get_lock_file()
+    lock_file = branding.get_lock_file(device=args.mile201_origin is not None)
     lock = acquire_single_instance_lock(lock_file)
     if lock is None:
         print(
