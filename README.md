@@ -84,9 +84,35 @@ Device environment acceptance check:
 ellmos-tray --check-device
 ```
 
+### Desktop requirements for a paired tray
+
+Use Python 3.11 or later with `pystray>=0.19.5` and `Pillow>=10.0.0`.
+Pairing and starting with `--mile201-origin` require the `device` extra
+(`keyring>=25,<26`). Keep the platform dependencies in offline packages.
+
+- Windows needs Credential Manager, `pywin32-ctypes` and Python with Tcl/Tk for the device window.
+- macOS needs a graphical login, an unlocked Keychain and the Quartz and Cocoa frameworks via PyObjC.
+- Linux needs an active desktop tray, a session D-Bus and an unlocked Secret Service with
+  `SecretStorage` and `jeepney`. Install `python-xlib` for X11. For full menus use a
+  GTK or AppIndicator backend with the corresponding system libraries and PyGObject.
+
+The paired tray reads the backend and selected model from the signed-in host at
+`/api/status`. It does not probe port 11434 or unload models directly. Selection
+alone does not show whether a model is loaded.
+Choose **Modellliste beim Host abrufen** to request the model list. This can cause the host to contact a model provider.
+The legacy BACH tray without
+`--mile201-origin` still checks its configured Ollama service.
+
+In device mode the acceptance check uses the paired address family (for example
+`http://127.0.0.1:8000` or `http://[::1]:8000`) for loopback and checks the directory of
+`~/.mile201/tray.lock` for every brand. Use **Agenten verwalten…** to manage agents on
+the paired host. Missing or stale slot data cannot enable legacy worker controls.
+Talk displays only the model reported by `/api/talk/config`. An empty or missing value
+shows **kein Modell angegeben**, even after an earlier selection.
+
 ### Pair with the local mile201 host
 
-Install the optional `device` extra (`python -m pip install ".[device]"` from the checkout).
+Install the required `device` extra (`python -m pip install ".[device]"` from the checkout).
 In a local terminal, generate a one-time code for the running host's workspace:
 
 ```bash
@@ -94,6 +120,10 @@ mile201 devices pair --workspace /path/to/workspace
 ellmos-tray --mile201-origin http://127.0.0.1:8000 --pair-device
 ellmos-tray --mile201-origin http://127.0.0.1:8000
 ```
+
+Use the same loopback address in the desktop connection window. The tray opens Chat, Agents and Roles
+on this instance. Closing the tray leaves the service running. Device mode shares one icon lock across
+brands and rejects `--start-backend` and `--idle-worker legacy`. Start and stop the service with its installer.
 
 Enter the code at the hidden prompt. Use the host's actual main port, including
 when it also provides a separate Control port. The tray uses the configured

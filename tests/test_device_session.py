@@ -1,4 +1,5 @@
 import json
+import socket
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -194,6 +195,31 @@ def test_pairing_code_and_bearer_are_not_redirected(local_hosts):
     assert all(event[0] == port for event in events)
 
 
+@pytest.mark.parametrize("extra", [["--start-backend", "unused"], ["--idle-worker", "legacy"]])
+def test_device_mode_never_launches_another_backend_or_local_worker(monkeypatch, extra):
+    monkeypatch.setattr(sys, "argv", ["tray", "--mile201-origin", "http://127.0.0.1:49112", *extra])
+    monkeypatch.setattr(cli, "open_device_store", lambda: pytest.fail("unexpected device access"))
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 2
+
+
+@pytest.mark.parametrize("brand", ["mile201", "mile200", "ocean", "bach", "ellmos"])
+def test_compatibility_brand_does_not_create_a_second_device_tray(monkeypatch, brand):
+    origin = "http://127.0.0.1:49112"
+    store = FixtureStore()
+    store.set_password(SERVICE, origin, TOKEN)
+    monkeypatch.setattr(cli, "open_device_store", lambda: store)
+    monkeypatch.setattr(sys, "argv", ["tray", "--mile201-origin", origin, "--brand", brand])
+    paths = []
+    monkeypatch.setattr(cli, "acquire_single_instance_lock", paths.append)
+    monkeypatch.setattr(cli.TrayApp, "run", lambda _: pytest.fail("unexpected second icon"))
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 3
+    assert paths == [cli.TrayBranding.mile201().get_lock_file()]
+
+
 def test_native_mode_refuses_legacy_header():
     with pytest.raises(ValueError, match="Geräteformat"):
         ControlApiClient(device_origin="http://127.0.0.1:8000", auth_header="Bearer legacy-fixture")
@@ -299,3 +325,29 @@ def test_windows_tray_management_removes_in_memory_authorization_after_revocatio
     monkeypatch.setattr(cli, "_open_device_window", window)
     cli.main()
     assert stopped
+
+
+def test_paired_poll_uses_only_the_enrolled_service(local_hosts, monkeypatch):
+    from ellmos_tray.app import TrayApp
+
+    port, _, events, _ = local_hosts
+    origin = f"http://127.0.0.1:{port}"
+    store = FixtureStore()
+    pair_device(origin, CODE, store)
+    client = ControlApiClient(device_origin=origin, auth_header=f"Bearer {stored_device_token(origin, store)}")
+    events.clear()
+    connect = socket.create_connection
+    attempts = []
+
+    def fixture_only(address, *args, **kwargs):
+        attempts.append(address)
+        assert address == ("127.0.0.1", port)
+        return connect(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "create_connection", fixture_only)
+    TrayApp(client=client).refresh()
+    assert attempts and all(address == ("127.0.0.1", port) for address in attempts)
+    assert events and all(event[0] == port and event[2] == f"Bearer {TOKEN}" for event in events)
+    paths = {event[1] for event in events}
+    assert "/api/status" in paths
+    assert paths.isdisjoint({"/api/models", "/api/chat-provider", "/api/tags", "/api/ps"})

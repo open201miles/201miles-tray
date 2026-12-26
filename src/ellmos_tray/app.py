@@ -17,7 +17,7 @@ from typing import Any
 
 from ellmos_tray.branding import TrayBranding
 from ellmos_tray.client import ControlApiClient
-from ellmos_tray.device import check_device_acceptance
+from ellmos_tray.device import check_device_acceptance, host_manages_backend
 from ellmos_tray.icon import generate_tray_icon
 from ellmos_tray.lock import release_single_instance_lock
 from ellmos_tray.menu import MenuBuilder
@@ -53,6 +53,8 @@ class TrayApp:
     ):
         self.branding = branding or TrayBranding.mile201()
         self.client = client or ControlApiClient(host=host, port=port)
+        self.device_mode = isinstance(getattr(self.client, "device_origin", None), str)
+        self.host_backend = host_manages_backend(self.branding, self.client)
         self.runner = runner or PassiveTaskDelegate()
         self.poll_interval = poll_interval
         self.backend_manager = backend_manager or BackendProcessManager(
@@ -80,7 +82,7 @@ class TrayApp:
         self.models: list[str] = []
         self.slots: dict[str, Any] = {}
         self.dynamic_workers: list[dict[str, Any]] = []
-        self.workers_supported = True  # mile201 has schedules instead of background workers
+        self.workers_supported = not self.device_mode
         self.services: dict[str, bool] = {"gui": False, "control": False, "ollama": False}
         self.permissions: dict[str, bool] = {
             "system_tools": True,
@@ -96,8 +98,8 @@ class TrayApp:
         self.talk_config: dict[str, Any] = {
             "persona": "buddha",
             "operating_mode": "ptt",
-            "primary_model": "qwen3.8:27b-mlx",
-            "fast_relay_model": "smollm2:360m",
+            "primary_model": "" if self.device_mode else "qwen3.8:27b-mlx",
+            "fast_relay_model": "" if self.device_mode else "smollm2:360m",
             "summon_policy": "knock",
         }
 
@@ -147,7 +149,13 @@ class TrayApp:
         prev_connected = bool(self.state.get("connected", False))
         prev_conn_state = self.connection_state
 
+        previous_selection = self.state.get("backend"), self.state.get("model")
         status = self.client.get_status()
+        if self.host_backend:
+            self.state.update(backend="?", model="?")
+            if not (isinstance(status, dict) and status.get("ok", True) is True
+                    and isinstance(status.get("backend"), str) and status["backend"].strip()):
+                status = None
         if status and "backend" in status:
             self._failed_status_count = 0
             self.state.update(status)
@@ -183,39 +191,73 @@ class TrayApp:
                 self.connection_state = ConnectionState.DISCONNECTED
 
         bs = self.client.get_backends()
-        if bs and not bs.get("error"):
+        if self.host_backend:
+            # The catalog's "active" value can differ from the actual chat backend.
+            catalog = {}
+            if isinstance(bs, dict) and not bs.get("error") and bs.get("ok", True) is True:
+                catalog = bs.get("backends", {} if "ok" in bs else bs)
+            self.backends = catalog if isinstance(catalog, dict) else {}
+        elif bs and not bs.get("error"):
             self.backends = bs
 
-        ms = self.client.get_models()
-        if ms and "models" in ms:
-            self.models = ms["models"]
+        if self.host_backend:
+            # Even a read of /api/models can make the host probe a default provider.
+            if not status or previous_selection != (self.state.get("backend"), self.state.get("model")):
+                self.models = []
+        else:
+            ms = self.client.get_models()
+            if ms and "models" in ms:
+                self.models = ms["models"]
 
         slots_resp = self.client.get_slots()
-        if slots_resp and slots_resp.get("ok"):
+        if self.device_mode:
+            self.workers_supported = False
+            self.dynamic_workers = []
+        if isinstance(slots_resp, dict) and slots_resp.get("ok"):
             self.slots = slots_resp.get("slots", {})
-            self.workers_supported = "dynamic_workers" in slots_resp
-            self.dynamic_workers = slots_resp.get("dynamic_workers", [])
+            if not self.device_mode:
+                self.workers_supported = "dynamic_workers" in slots_resp
+                self.dynamic_workers = slots_resp.get("dynamic_workers", [])
             if "fackel_preference" in slots_resp:
                 self.state["fackel_preference"] = slots_resp["fackel_preference"]
 
         self.services["control"] = self.state["connected"]
-        self.services["gui"] = self.client.check_url(self.client.gui_url + "/")
-        self.services["ollama"] = self.client.check_url(self.client.ollama_url + "/api/tags")
-        if self.services["ollama"] and hasattr(self.client, "get_ram_claiming_status"):
-            self.state["ram_claiming"] = self.client.get_ram_claiming_status()
+        if self.client.device_origin:
+            gui = status.get("gui") if status else None
+            self.services["gui"] = isinstance(gui, dict) and gui.get("available") is True
+        else:
+            self.services["gui"] = self.client.check_url(self.client.gui_url + "/")
+        if not self.host_backend:
+            self.services["ollama"] = self.client.check_url(self.client.ollama_url + "/api/tags")
+            if self.services["ollama"] and hasattr(self.client, "get_ram_claiming_status"):
+                self.state["ram_claiming"] = self.client.get_ram_claiming_status()
         perms_resp = self.client.get_permissions()
         if isinstance(perms_resp, dict) and isinstance(perms_resp.get("permissions"), dict):
             for k, v in perms_resp["permissions"].items():
                 if k in self.permissions:
                     self.permissions[k] = bool(v)
-        if hasattr(self.client, "get_talk_config"):
-            talk_resp = self.client.get_talk_config()
-            if isinstance(talk_resp, dict) and talk_resp.get("ok"):
-                cfg = talk_resp.get("config", talk_resp)
-                if isinstance(cfg, dict):
-                    for k in ("persona", "operating_mode", "primary_model", "fast_relay_model", "summon_policy"):
-                        if k in cfg and cfg[k]:
-                            self.talk_config[k] = cfg[k]
+        talk_resp = self.client.get_talk_config() if hasattr(self.client, "get_talk_config") else None
+        cfg = talk_resp.get("config", talk_resp) if isinstance(talk_resp, dict) and talk_resp.get("ok") else {}
+        if not isinstance(cfg, dict):
+            cfg = {}
+        for key in ("persona", "operating_mode", "primary_model", "fast_relay_model", "summon_policy"):
+            value = cfg.get(key)
+            if self.device_mode and key in ("primary_model", "fast_relay_model"):
+                self.talk_config[key] = value.strip() if isinstance(value, str) else ""
+            elif value:
+                self.talk_config[key] = value
+
+    def request_host_models(self) -> None:
+        """Fetch provider choices only in response to a menu action."""
+        selection = self.state.get("backend"), self.state.get("model")
+        response = self.client.get_models()
+        models = response.get("models") if isinstance(response, dict) and response.get("ok") is True else None
+        if selection != (self.state.get("backend"), self.state.get("model")):
+            return
+        self.models = [m for m in models if isinstance(m, str) and m] if isinstance(models, list) else []
+        if not self.models:
+            self.notify("Der Host meldet keine auswählbaren Modelle.", self.branding.notification_title)
+        self.update_ui()
 
     def run_device_acceptance_check(self) -> dict[str, Any]:
         """Runs the device acceptance check and returns a structured report dictionary."""
@@ -281,7 +323,8 @@ class TrayApp:
             self.state.get("fackel_preference"),
             self.state.get("backend"),
             self.state.get("model"),
-            len(self.models),
+            tuple(self.backends),
+            tuple(self.models),
             self.runner.get_current_task_name(),
             self.runner.is_processing(),
             self.runner.is_enabled,

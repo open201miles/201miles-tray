@@ -46,8 +46,11 @@ class TrayBranding:
     activity_label: str = "Aktivitätsanzeige"
     messenger_label: str = "Telegram"
 
-    def get_lock_file(self) -> Path:
+    def get_lock_file(self, *, device: bool = False) -> Path:
         """Returns the canonical single-instance lock file path for this branding."""
+        if device:
+            # All device brands share a single tray process and lock.
+            return TrayBranding.mile201().get_lock_file()
         if self.lock_file:
             return self.lock_file
         if self.app_id.startswith(("bach", "mile200")):

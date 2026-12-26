@@ -45,6 +45,10 @@ def normalize_gui_url(value: str) -> str:
     return value
 
 
-def gui_destinations(gui_url: str) -> tuple[tuple[str, str], ...]:
+def gui_destinations(gui_url: str, *, device: bool = False) -> tuple[tuple[str, str], ...]:
     base = normalize_gui_url(gui_url)
-    return tuple((label, base + path) for label, path in GUI_DESTINATIONS)
+    return tuple(
+        ("📚 Rollen", base + "/agenten/blueprints?tab=roles")
+        if device and path == "/agenten/blueprints" else (label, base + path)
+        for label, path in GUI_DESTINATIONS
+    )

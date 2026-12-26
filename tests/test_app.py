@@ -14,11 +14,12 @@ from ellmos_tray.app import TrayApp
 from ellmos_tray.branding import TrayBranding
 
 
-def test_app_refresh_updates_state(mock_pystray):
-    app = TrayApp()
+@pytest.mark.parametrize("legacy", [True, False])
+def test_app_refresh_updates_state(mock_pystray, legacy):
+    app = TrayApp(branding=TrayBranding.bach() if legacy else TrayBranding.mile201())
     app.client.get_status = MagicMock(return_value={"backend": "ollama", "mode": "safe"})
     app.client.get_backends = MagicMock(return_value={"ollama": {}, "claude": {}})
-    app.client.get_models = MagicMock(return_value={"models": ["qwen", "llama"]})
+    app.client.get_models = MagicMock(return_value={"ok": True, "models": ["qwen", "llama"]})
     app.client.get_slots = MagicMock(return_value={"ok": True, "slots": {"buddha_chat": {}}})
     app.client.check_url = MagicMock(return_value=True)
 
@@ -27,6 +28,10 @@ def test_app_refresh_updates_state(mock_pystray):
     assert app.state["connected"] is True
     assert app.state["backend"] == "ollama"
     assert "ollama" in app.backends
+    if not legacy:
+        app.client.get_models.assert_not_called()
+        app.request_host_models()
+    app.client.get_models.assert_called_once_with()
     assert app.models == ["qwen", "llama"]
     assert "buddha_chat" in app.slots
     assert app.services["gui"] is True

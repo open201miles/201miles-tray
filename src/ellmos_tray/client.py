@@ -147,6 +147,11 @@ class ControlApiClient:
             self._auth_header = _resolve_auth_header(auth_header)
 
     @property
+    def device_origin(self) -> str | None:
+        """Explicit mile201 origin, independent of branding or legacy GUI defaults."""
+        return self._device_origin
+
+    @property
     def auth_header(self) -> str | None:
         return self._auth_header
 
@@ -250,12 +255,18 @@ class ControlApiClient:
         return self.api_request("POST", "/api/slots", {"slot_id": slot_id, "updates": updates})
 
     def run_worker(self, worker_id: str) -> dict[str, Any] | None:
+        if self.device_origin:
+            return None
         return self.api_request("POST", "/api/workers/run", {"id": worker_id})
 
     def toggle_worker(self, worker_id: str, new_status: str) -> dict[str, Any] | None:
+        if self.device_origin:
+            return None
         return self.api_request("POST", "/api/workers/toggle", {"id": worker_id, "status": new_status})
 
     def delete_worker(self, worker_id: str) -> dict[str, Any] | None:
+        if self.device_origin:
+            return None
         return self.api_request("POST", "/api/workers/delete", {"id": worker_id})
 
     def send_chat(
@@ -288,6 +299,8 @@ class ControlApiClient:
 
     def release_model_for_compute(self, model: str | None = None) -> dict[str, Any]:
         """Switches Fackel to compute, pauses Always-On, and requests Ollama keep_alive=0."""
+        if self.device_origin:
+            return {"ok": False, "always_on_paused": False, "ollama_unloaded": False}
         fackel_res = self.set_fackel("compute")
         slot_res = self.update_slot("buddha_always_on", {"enabled": False})
         unloaded = False
@@ -309,6 +322,8 @@ class ControlApiClient:
 
     def get_ram_claiming_status(self) -> dict[str, Any]:
         """Queries Ollama /api/ps for currently loaded models and RAM/VRAM usage."""
+        if self.device_origin:
+            return {}
         ps_resp = self.api_request("GET", "/api/ps", base=self.ollama_url, timeout=3)
         models = ps_resp.get("models", []) if isinstance(ps_resp, dict) else []
         loaded_names: list[str] = []

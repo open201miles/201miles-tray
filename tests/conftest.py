@@ -15,11 +15,12 @@ def mock_pystray(monkeypatch):
     mock = MagicMock()
 
     class MockMenuItem:
-        def __init__(self, text, action=None, checked=None, enabled=True, default=False):
+        def __init__(self, text, action=None, checked=None, enabled=True, default=False, visible=True):
             self.text = text
             self.action = action
             self.checked = checked
             self.enabled = enabled
+            self.visible = visible
             self.default = default
 
         def __repr__(self):

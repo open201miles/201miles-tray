@@ -52,6 +52,13 @@ def detect_sleep_skip(
     return (elapsed > threshold, elapsed)
 
 
+def host_manages_backend(branding: TrayBranding | None, client: ControlApiClient | None) -> bool:
+    """Pairing takes precedence over a legacy brand; mile201 never guesses an Ollama port."""
+    return branding is None or branding.app_id == "mile201-tray" or isinstance(
+        getattr(client, "device_origin", None), str
+    )
+
+
 def check_device_acceptance(
     branding: TrayBranding | None = None,
     client: ControlApiClient | None = None,
@@ -63,16 +70,20 @@ def check_device_acceptance(
     errors: list[str] = []
     warnings: list[str] = []
 
+    device = isinstance(getattr(client, "device_origin", None), str)
+    if device and client is not None:
+        host, port = client.host, client.port
+
     # ── 1. Loopback Networking Stack ──
     # Tests that local loopback is enabled and socket binding is permitted.
     # Essential for Desktop Bridge and Microsoft Store loopback exemption requirements.
     try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        sock.bind((host, 0))
-        bound_port = sock.getsockname()[1]
-        sock.listen(1)
-        sock.close()
+        family = socket.AF_INET6 if ":" in host else socket.AF_INET
+        with socket.socket(family, socket.SOCK_STREAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind((host, 0))
+            bound_port = sock.getsockname()[1]
+            sock.listen(1)
         checks["loopback"] = {
             "status": "PASS",
             "host": host,
@@ -88,7 +99,7 @@ def check_device_acceptance(
     try:
         from ellmos_tray.branding import TrayBranding as DefaultBranding
         target_branding = branding or DefaultBranding.mile201()
-        lock_path = target_branding.get_lock_file()
+        lock_path = target_branding.get_lock_file(device=device)
         lock_dir = lock_path.parent
         lock_dir.mkdir(parents=True, exist_ok=True)
 
@@ -135,8 +146,15 @@ def check_device_acceptance(
     service_endpoints = [
         ("control_api", host, port),
         ("gui", gui.hostname or host, gui.port or {"https": 443, "http": 80}.get(gui.scheme, 8000)),
-        ("ollama", host, 11434),
     ]
+    if not host_manages_backend(branding, client):
+        url = getattr(client, "ollama_url", None)
+        if isinstance(url, str):
+            ollama = urlsplit(url)
+            ollama_port = ollama.port or (443 if ollama.scheme == "https" else 80)
+            service_endpoints.append(("ollama", ollama.hostname or host, ollama_port))
+        else:
+            service_endpoints.append(("ollama", host, 11434))
     for s_name, s_host, s_port in service_endpoints:
         reachable = False
         try:
