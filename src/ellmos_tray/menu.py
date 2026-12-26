@@ -112,7 +112,9 @@ class MenuBuilder:
                 label,
                 lambda *_, target=url: self._open_browser_url(target),
             )
-            for label, url in gui_destinations(self.app.client.gui_url)
+            for label, url in gui_destinations(
+                self.app.client.gui_url, device=self.app.client.device_origin is not None,
+            )
         ]
         quick_link_items.append(pystray.Menu.SEPARATOR)
         quick_link_items.append(pystray.MenuItem(

@@ -94,6 +94,11 @@ ellmos-tray --mile201-origin http://127.0.0.1:8000 --pair-device
 ellmos-tray --mile201-origin http://127.0.0.1:8000
 ```
 
+Gib im Verbindungsfenster der Desktop-App dieselbe Loopback-Adresse ein. Das Tray öffnet Chat, Agenten
+und Rollen auf dieser Instanz. Beim Beenden des Trays läuft der Dienst weiter. Im Gerätemodus teilen
+alle Marken die Sperre für ein einziges Symbol. Die Optionen `--start-backend` und `--idle-worker legacy`
+sind dabei gesperrt. Starte und beende den Dienst über seinen Installer.
+
 Gib den Code in der verdeckten Eingabe ein. Verwende den tatsächlichen Hauptport
 des Hosts auch dann, wenn dieser zusätzlich einen eigenen Control-Port anbietet.
 Unter Windows öffnet der normale Start ohne gespeicherten Zugang ein Gerätefenster mit

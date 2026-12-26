@@ -147,6 +147,11 @@ class ControlApiClient:
             self._auth_header = _resolve_auth_header(auth_header)
 
     @property
+    def device_origin(self) -> str | None:
+        """Explicit mile201 origin, independent of branding or legacy GUI defaults."""
+        return self._device_origin
+
+    @property
     def auth_header(self) -> str | None:
         return self._auth_header
 

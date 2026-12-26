@@ -113,3 +113,18 @@ def test_mile201_menu_has_no_worker_list_and_shows_its_own_address(mock_pystray)
     service_texts = [item.text for item in services.items]
     assert any("Oberfläche (127.0.0.1:9)" in t for t in service_texts)
     assert not any("8000" in t or "8081" in t or "Schnittstelle" in t for t in service_texts)
+
+
+def test_device_quick_links_follow_the_selected_instance(mock_pystray, monkeypatch):
+    origin = "http://[::1]:49112"
+    monkeypatch.setenv("ELLMOS_GUI_URL", "http://127.0.0.1:8000")
+    app = TrayApp(client=ControlApiClient(device_origin=origin))
+    menu = MenuBuilder(app).build_menu()
+    links = next(item.action for item in menu.items if "Direktzugriff" in getattr(item, "text", ""))
+    with patch("webbrowser.open") as opened:
+        for label, path in (("Chat", "/chat"), ("Agenten", "/agenten/running"),
+                            ("Rollen", "/agenten/blueprints?tab=roles")):
+            action = next(item.action for item in links.items if label in getattr(item, "text", ""))
+            action()
+            opened.assert_called_once_with(origin + path)
+            opened.reset_mock()
