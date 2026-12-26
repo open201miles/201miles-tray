@@ -155,11 +155,18 @@ class MenuBuilder:
             "🤖 Deine Agenten (Modell-Bindung & Claim)", None, enabled=False
         ))
 
+        if self.app.host_backend:
+            items.append(pystray.MenuItem(
+                "Modellliste beim Host abrufen",
+                lambda *_: self.app.request_host_models(),
+            ))
+
         # Chat Agent (Klasse 1: Interaktiv)
         chat_slot = slots.get("buddha_chat", {})
         chat_label = branding.slot_labels.get("buddha_chat", "💬 Chat")
         chat_model = chat_slot.get("model") or self.app.state.get("model", "?")
-        chat_backend = chat_slot.get("backend") or "ollama"
+        fallback_backend = self.app.state["backend"] if self.app.host_backend else "ollama"
+        chat_backend = chat_slot.get("backend") or fallback_backend
         chat_rounds = chat_slot.get("max_tool_rounds", 12)
         chat_mode = chat_slot.get("mode", "safe")
         chat_think = chat_slot.get("think", True)
@@ -221,8 +228,8 @@ class MenuBuilder:
         # Always-On Agent (Klasse 4: Hintergrund)
         always_slot = slots.get("buddha_always_on", {})
         always_label = branding.slot_labels.get("buddha_always_on", "⚡ Always-On")
-        always_model = always_slot.get("model") or "qwen3.8:27b-mlx"
-        always_backend = always_slot.get("backend") or "ollama"
+        always_model = always_slot.get("model") or ("?" if self.app.host_backend else "qwen3.8:27b-mlx")
+        always_backend = always_slot.get("backend") or ("?" if self.app.host_backend else "ollama")
         always_rounds = always_slot.get("max_tool_rounds", 25)
         always_mode = always_slot.get("mode", "full")
         always_enabled = always_slot.get("enabled") is True
@@ -304,8 +311,8 @@ class MenuBuilder:
         # Connector Agent (Klasse 2: Aktiver Nutzerauftrag)
         conn_slot = slots.get("buddha_connector", {})
         conn_label = branding.slot_labels.get("buddha_connector", "📱 Connector")
-        conn_model = conn_slot.get("model") or "qwen3.8:27b-mlx"
-        conn_backend = conn_slot.get("backend") or "ollama"
+        conn_model = conn_slot.get("model") or ("?" if self.app.host_backend else "qwen3.8:27b-mlx")
+        conn_backend = conn_slot.get("backend") or ("?" if self.app.host_backend else "ollama")
         conn_rounds = conn_slot.get("max_tool_rounds", 10)
 
         conn_subitems: list[Any] = [
@@ -511,7 +518,10 @@ class MenuBuilder:
         ram_claim = self.app.state.get("ram_claiming") or {}
         loaded_models = ram_claim.get("loaded_models") or []
         claimed_gib = ram_claim.get("claimed_gib") or 0.0
-        if loaded_models:
+        if self.app.host_backend:
+            ram_line = "RAM-Belegung: vom Host nicht gemeldet"
+            holder_str = "vom Host nicht gemeldet"
+        elif loaded_models:
             ram_line = f"RAM-Belegung: {len(loaded_models)} Modell(e) ({', '.join(loaded_models[:2])}) · {claimed_gib:.1f} GiB"
         else:
             ram_line = "RAM-Belegung: 0 Modelle im Speicher (0.0 GiB belegt)"
@@ -547,6 +557,7 @@ class MenuBuilder:
             pystray.MenuItem(
                 "🔓 Modell & RAM jetzt für andere Prozesse freigeben (Compute-Vorrang + Unload)",
                 lambda *_: self._release_model_for_compute(),
+                visible=not self.app.host_backend,
             ),
             pystray.MenuItem(
                 "📖 Doku: Modell- & RAM-Claiming öffnen (/help)",
@@ -599,6 +610,14 @@ class MenuBuilder:
         client = self.app.client
         addresses = {"gui": client.gui_url, "control": client.base_url, "ollama": client.ollama_url}
         for key, label in self.app.branding.service_labels.items():
+            if key == "ollama" and self.app.host_backend:
+                backend = self.app.state.get("backend")
+                model = self.app.state.get("model")
+                text = f"Backend laut Host: {backend}" if backend and backend != "?" else "Backend nicht gemeldet"
+                if model and model != "?":
+                    text += f" · Modell: {model}"
+                svc_items.append(pystray.MenuItem(text, None, enabled=False))
+                continue
             if key == "control" and client.base_url == client.gui_url:
                 continue  # mile201 serves both at one address
             if key in addresses:
@@ -712,6 +731,8 @@ class MenuBuilder:
         self.app.update_ui()
 
     def _release_model_for_compute(self) -> None:
+        if self.app.host_backend:
+            return
         current_model = self.app.state.get("model")
         if hasattr(self.app.client, "release_model_for_compute"):
             self.app.client.release_model_for_compute(current_model)

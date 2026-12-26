@@ -83,9 +83,27 @@ Geräteabnahme-Check durchführen:
 ellmos-tray --check-device
 ```
 
+### Desktop-Voraussetzungen für ein gekoppeltes Tray
+
+Nutze Python ab 3.11 mit `pystray>=0.19.5` und `Pillow>=10.0.0`.
+Für die Kopplung und den Start mit `--mile201-origin` brauchst du das Extra
+`device` (`keyring>=25,<26`). Nimm die Plattformabhängigkeiten auch ins Offline-Paket auf.
+
+- Windows benötigt die Anmeldeinformationsverwaltung, `pywin32-ctypes` und Python mit Tcl/Tk für das Gerätefenster.
+- macOS benötigt eine grafische Sitzung, den entsperrten Schlüsselbund und die Frameworks Quartz und Cocoa über PyObjC.
+- Linux benötigt eine grafische Sitzung mit Tray-Unterstützung, einen D-Bus-Sitzungsbus und einen entsperrten
+  Secret Service mit `SecretStorage` und `jeepney`. Installiere für X11 `python-xlib`.
+  Für vollständige Menüs nutze GTK oder AppIndicator mit den zugehörigen Systembibliotheken und PyGObject.
+
+Das gekoppelte Tray liest Backend und ausgewähltes Modell am angemeldeten Host über
+`/api/status`. Es fragt Port 11434 nicht ab und entlädt keine Modelle direkt. Aus der
+Auswahl allein lässt sich nicht ableiten, ob das Modell geladen ist.
+Mit **Modellliste beim Host abrufen** forderst du die Liste ausdrücklich an. Dabei kann der Host einen Modellanbieter kontaktieren.
+Das bisherige BACH-Tray ohne `--mile201-origin` prüft weiterhin seinen konfigurierten Ollama-Dienst.
+
 ### Mit dem lokalen mile201-Host koppeln
 
-Installiere das optionale Extra `device` (`python -m pip install ".[device]"` aus dem Quellordner).
+Installiere das benötigte Extra `device` (`python -m pip install ".[device]"` aus dem Quellordner).
 Erzeuge in einem lokalen Terminal einen Einmalcode für den Workspace des laufenden Hosts:
 
 ```bash

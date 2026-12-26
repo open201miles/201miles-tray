@@ -84,9 +84,28 @@ Device environment acceptance check:
 ellmos-tray --check-device
 ```
 
+### Desktop requirements for a paired tray
+
+Use Python 3.11 or later with `pystray>=0.19.5` and `Pillow>=10.0.0`.
+Pairing and starting with `--mile201-origin` require the `device` extra
+(`keyring>=25,<26`). Keep the platform dependencies in offline packages.
+
+- Windows needs Credential Manager, `pywin32-ctypes` and Python with Tcl/Tk for the device window.
+- macOS needs a graphical login, an unlocked Keychain and the Quartz and Cocoa frameworks via PyObjC.
+- Linux needs an active desktop tray, a session D-Bus and an unlocked Secret Service with
+  `SecretStorage` and `jeepney`. Install `python-xlib` for X11. For full menus use a
+  GTK or AppIndicator backend with the corresponding system libraries and PyGObject.
+
+The paired tray reads the backend and selected model from the signed-in host at
+`/api/status`. It does not probe port 11434 or unload models directly. Selection
+alone does not show whether a model is loaded.
+Choose **Modellliste beim Host abrufen** to request the model list. This can cause the host to contact a model provider.
+The legacy BACH tray without
+`--mile201-origin` still checks its configured Ollama service.
+
 ### Pair with the local mile201 host
 
-Install the optional `device` extra (`python -m pip install ".[device]"` from the checkout).
+Install the required `device` extra (`python -m pip install ".[device]"` from the checkout).
 In a local terminal, generate a one-time code for the running host's workspace:
 
 ```bash

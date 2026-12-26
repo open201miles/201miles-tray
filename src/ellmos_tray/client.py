@@ -293,6 +293,8 @@ class ControlApiClient:
 
     def release_model_for_compute(self, model: str | None = None) -> dict[str, Any]:
         """Switches Fackel to compute, pauses Always-On, and requests Ollama keep_alive=0."""
+        if self.device_origin:
+            return {"ok": False, "always_on_paused": False, "ollama_unloaded": False}
         fackel_res = self.set_fackel("compute")
         slot_res = self.update_slot("buddha_always_on", {"enabled": False})
         unloaded = False
@@ -314,6 +316,8 @@ class ControlApiClient:
 
     def get_ram_claiming_status(self) -> dict[str, Any]:
         """Queries Ollama /api/ps for currently loaded models and RAM/VRAM usage."""
+        if self.device_origin:
+            return {}
         ps_resp = self.api_request("GET", "/api/ps", base=self.ollama_url, timeout=3)
         models = ps_resp.get("models", []) if isinstance(ps_resp, dict) else []
         loaded_names: list[str] = []

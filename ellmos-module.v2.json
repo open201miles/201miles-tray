@@ -9,6 +9,11 @@
   "visibility": "public",
   "description": "Pluggable, modular system tray and quick control client for mile201 and mile200 (legacy BACH) desktop environments.",
   "package": "ellmos-tray",
+  "languages": ["en", "de"],
+  "docs": {
+    "readme": "README.md",
+    "doc_de": "README_de.md"
+  },
   "entrypoints": {
     "cli": "ellmos-tray = ellmos_tray.__main__:main"
   },

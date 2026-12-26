@@ -52,6 +52,13 @@ def detect_sleep_skip(
     return (elapsed > threshold, elapsed)
 
 
+def host_manages_backend(branding: TrayBranding | None, client: ControlApiClient | None) -> bool:
+    """Pairing takes precedence over a legacy brand; mile201 never guesses an Ollama port."""
+    return branding is None or branding.app_id == "mile201-tray" or isinstance(
+        getattr(client, "device_origin", None), str
+    )
+
+
 def check_device_acceptance(
     branding: TrayBranding | None = None,
     client: ControlApiClient | None = None,
@@ -62,6 +69,9 @@ def check_device_acceptance(
     checks: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
     warnings: list[str] = []
+
+    if client and isinstance(getattr(client, "device_origin", None), str):
+        host, port = client.host, client.port
 
     # ── 1. Loopback Networking Stack ──
     # Tests that local loopback is enabled and socket binding is permitted.
@@ -135,8 +145,15 @@ def check_device_acceptance(
     service_endpoints = [
         ("control_api", host, port),
         ("gui", gui.hostname or host, gui.port or {"https": 443, "http": 80}.get(gui.scheme, 8000)),
-        ("ollama", host, 11434),
     ]
+    if not host_manages_backend(branding, client):
+        url = getattr(client, "ollama_url", None)
+        if isinstance(url, str):
+            ollama = urlsplit(url)
+            ollama_port = ollama.port or (443 if ollama.scheme == "https" else 80)
+            service_endpoints.append(("ollama", ollama.hostname or host, ollama_port))
+        else:
+            service_endpoints.append(("ollama", host, 11434))
     for s_name, s_host, s_port in service_endpoints:
         reachable = False
         try:
